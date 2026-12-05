@@ -10,9 +10,7 @@ export function getDesktopStyles(C, SANS) {
     @media (min-width: 821px) and (min-height: 600px) {
       html, body {
         height: 100%;
-        background:
-          radial-gradient(ellipse at 50% 40%, rgba(255,255,255,0.05), transparent 60%),
-          #070707 !important;
+        background: #0a0a0a !important;
       }
       body {
         display: flex; align-items: center; justify-content: center;
@@ -28,10 +26,13 @@ export function getDesktopStyles(C, SANS) {
         transform: translateZ(0);
         background: ${C.bg};
         box-shadow:
-          0 1px 2px rgba(0,0,0,0.12),
-          0 4px 12px rgba(0,0,0,0.14),
-          0 16px 40px rgba(0,0,0,0.18),
-          0 40px 100px rgba(0,0,0,0.22);
+          0 0.5px 1px rgba(0,0,0,0.05),
+          0 1px 2px rgba(0,0,0,0.05),
+          0 2px 4px rgba(0,0,0,0.05),
+          0 4px 8px rgba(0,0,0,0.05),
+          0 8px 16px rgba(0,0,0,0.05),
+          0 16px 32px rgba(0,0,0,0.05),
+          0 32px 64px rgba(0,0,0,0.05);
       }
       .app-root { height: 100% !important; }
       .orientation-lock-overlay { display: none !important; }
