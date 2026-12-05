@@ -112,5 +112,5 @@ export default function HelpModal({ open, onClose }) {
     </AnimatePresence>
   );
 
-  return createPortal(content, document.body);
+  return createPortal(content, document.getElementById("root") || document.body);
 }
