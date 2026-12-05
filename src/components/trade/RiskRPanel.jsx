@@ -1,21 +1,19 @@
 // ============================================================================
 // components/trade/RiskRPanel.jsx
 // -----------------------------------------------------------------------------
-// Panel "R Planned / R Actual" di form Log Trade. Tiap baris punya set
+// Panel "R Actual" di form Log Trade. Tiap baris punya set
 // tombol -1 / -0.1 / +0.1 / +1 sendiri untuk mengubah nilainya.
 // ============================================================================
 import { useTheme, SANS, LABEL_FONT } from "../../theme/tokens.js";
 import { ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight } from "lucide-react";
 
 const R_FIELDS = [
-  { key: "rPlanned", label: "R Planned" },
   { key: "rActual", label: "R Actual" },
 ];
 
-// R Planned tidak boleh negatif (0-100). R Actual boleh negatif
-// (rugi) tapi dibatasi -100 sampai 100 supaya tidak salah pencet kebablasan.
+// R Actual boleh negatif (rugi) tapi dibatasi -100 sampai 100
+// supaya tidak salah pencet kebablasan.
 const FIELD_LIMITS = {
-  rPlanned: { min: 0, max: 100 },
   rActual: { min: -100, max: 100 },
 };
 
