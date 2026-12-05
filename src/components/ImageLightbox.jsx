@@ -51,5 +51,5 @@ export default function ImageLightbox({ src, onClose }) {
     </AnimatePresence>
   );
 
-  return createPortal(content, document.body);
+  return createPortal(content, document.getElementById("root") || document.body);
 }
