@@ -215,7 +215,7 @@ export default function CustomRangeField({ from, to, onChangeFrom, onChangeTo, a
           ? `${from ? fmtDateDisplay(from) : "Select date"} – ${to ? fmtDateDisplay(to) : "Select date"}`
           : "Select date"}
       </button>
-      {createPortal(popupContent, document.body)}
+      {createPortal(popupContent, document.getElementById("root") || document.body)}
     </div>
   );
 }
