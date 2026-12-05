@@ -23,7 +23,7 @@ export default function Footer() {
         borderTop: `1px solid ${C.line}`,
       }}
     >
-      <span>&copy; {year} Aftermath. All rights reserved.</span>
+      <span>&copy; {year} SSSS. All rights reserved.</span>
     </div>
   );
 }
