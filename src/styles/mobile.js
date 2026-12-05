@@ -1,16 +1,8 @@
 // src/styles/mobile.js
-// Mobile layout, entirely scoped inside one media query: stacks the app
-// into topbar + scrolling content + bottom nav instead of desktop's
-// full-width topbar + main area + floating bottom nav.
-//
-// Sizing is driven by real flex layout instead of guessed pixel offsets,
-// so the topbar can never clip the top of the content and the bottom nav
-// can never leave a leftover gap (this was the root cause of both issues —
-// fixed-position bars paired with padding values that didn't exactly match
-// their real rendered height).
+// Mobile layout — dipakai di SEMUA ukuran layar (desktop memakai tampilan
+// yang sama di dalam frame HP, lihat src/styles/desktop.js).
 export function getMobileStyles(C) {
   return `
-    @media (max-width: 820px) {
       .app-root {
         display: flex; flex-direction: column;
         height: var(--app-vh, 100dvh); overflow: hidden;
@@ -54,6 +46,5 @@ export function getMobileStyles(C) {
         opacity: 0.7; margin-top: 32px; padding-bottom: 8px;
       }
       .chat-mode .main-area { padding: 0 16px 0; }
-    }
   `;
 }
