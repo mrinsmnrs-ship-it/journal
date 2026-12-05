@@ -24,15 +24,14 @@ export function getDesktopStyles(C, SANS) {
         width: 400px;
         height: var(--app-vh);
         min-height: 0 !important;
-        border-radius: 44px;
         overflow: hidden;
         transform: translateZ(0);
         background: ${C.bg};
-        border: 1px solid rgba(255,255,255,0.10);
         box-shadow:
-          0 0 0 10px #0d0d0d,
-          0 0 0 11px rgba(255,255,255,0.06),
-          0 40px 120px rgba(0,0,0,0.85);
+          0 1px 2px rgba(0,0,0,0.12),
+          0 4px 12px rgba(0,0,0,0.14),
+          0 16px 40px rgba(0,0,0,0.18),
+          0 40px 100px rgba(0,0,0,0.22);
       }
       .app-root { height: 100% !important; }
       .orientation-lock-overlay { display: none !important; }
