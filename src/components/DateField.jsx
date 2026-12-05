@@ -157,7 +157,7 @@ export default function DateField({ value, onChange, align = "left", autoOpen = 
       >
         {value ? fmtDateDisplay(value) : "Select date"}
       </button>
-      {createPortal(popupContent, document.body)}
+      {createPortal(popupContent, document.getElementById("root") || document.body)}
     </div>
   );
 }
