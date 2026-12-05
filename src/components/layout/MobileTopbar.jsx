@@ -9,8 +9,7 @@ export default function MobileTopbar({ onLogout, isLoggedIn, onOpenLogin }) {
     <div className="mobile-topbar">
       <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13 }}>
         <span style={{ lineHeight: 1 }}>
-          <span style={{ fontFamily: "'Press Start 2P', cursive", fontWeight: 400, letterSpacing: "-0.02em", color: C.ink }}>Aftermath</span>
-          <span style={{ fontFamily: "'Press Start 2P', cursive", fontWeight: 400, letterSpacing: "-0.02em", marginLeft: "0.15em", color: C.ink }}>Journey</span>
+          <span style={{ fontFamily: "'Press Start 2P', cursive", fontWeight: 400, letterSpacing: "-0.02em", color: C.ink }}>JournalSSSS</span>
         </span>
       </div>
       <TopbarActions onLogout={onLogout} isLoggedIn={isLoggedIn} onOpenLogin={onOpenLogin} />
