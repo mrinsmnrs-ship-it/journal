@@ -209,7 +209,7 @@ export default function TagSelect({ value, onChange, options, onAddOption, onDel
       >
         {value || placeholder}
       </button>
-      {createPortal(popupContent, document.body)}
+      {createPortal(popupContent, document.getElementById("root") || document.body)}
     </div>
   );
-              }
+}
