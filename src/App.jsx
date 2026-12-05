@@ -50,7 +50,7 @@ function RJournal({ user }) {
   const [symbolOptions, setSymbolOptions] = useState([]);
   const [form, setForm] = useState({
     date: todayISO(), symbol: "", direction: "", reason: "",
-    riskPct: "", rPlanned: "", rActual: "", rules: "", emotion: "", notes: "",
+    riskPct: "", rActual: "", rules: "", emotion: "", notes: "",
     images: [],
   });
   const [imageUploading, setImageUploading] = useState(false);
@@ -117,7 +117,6 @@ function RJournal({ user }) {
       id: uid(), date: form.date || todayISO(), symbol: form.symbol.trim().toUpperCase(),
       direction: form.direction, reason: form.reason.trim(),
       riskPct: form.riskPct === "" ? null : Number(form.riskPct),
-      rPlanned: form.rPlanned === "" ? null : Number(form.rPlanned),
       rActual: Number(form.rActual), rules: form.rules || null,
       emotion: form.emotion, notes: form.notes.trim(), createdAt: Date.now(),
       images: form.images || [],
@@ -125,7 +124,7 @@ function RJournal({ user }) {
     const next = [trade, ...trades];
     setTrades(next);
     if (user) await saveUserData(user.uid, { trades: next });
-    setForm({ date: todayISO(), symbol: "", direction: "", reason: "", riskPct: "", rPlanned: "", rActual: "", rules: "", emotion: "", notes: "", images: [] });
+    setForm({ date: todayISO(), symbol: "", direction: "", reason: "", riskPct: "", rActual: "", rules: "", emotion: "", notes: "", images: [] });
     setTab("journal");
   }
   async function addImages(files) {
@@ -177,7 +176,7 @@ function RJournal({ user }) {
 
   return (
     <ThemeContext.Provider value={C}>
-      <div className="app-root" style={{ ...getPageBackground(C), minHeight: isDesktop ? "100vh" : undefined, color: C.ink, fontFamily: SANS }}>
+      <div className="app-root" style={{ ...getPageBackground(C), color: C.ink, fontFamily: SANS }}>
         <style>{getAppStyles(C, SANS)}</style>
         <div className="app-shell">
           <DesktopTopbar
