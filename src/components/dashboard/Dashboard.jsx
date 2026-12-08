@@ -13,7 +13,7 @@ import { SANS, SERIF, useTheme } from "../../theme/tokens.js";
 import { fmtR } from "../../utils/format.js";
 import { parseISO, startOfWeek, startOfMonth, startOfYear, clamp, fmtDateDisplay } from "../../utils/date.js";
 import {
-  computeEquityCurve, computeDailyR, computeSymbolStats, computeStats,
+  computeEquityCurve, computeDailyR, computeSymbolStats, computeStats, computeLossStreak,
 } from "../../utils/stats.js";
 import CountUp from "../../CountUp.jsx";
 
@@ -372,6 +372,8 @@ export default function Dashboard({ trades, period, customRange }) {
   }, [trades, period, customRange]);
   const stats = useMemo(() => computeStats(filteredTrades), [filteredTrades]);
 
+  const streak = useMemo(() => computeLossStreak(filteredTrades), [filteredTrades]);
+
   if (trades.length === 0) {
     return <div style={{ marginTop: 30, color: C.muted, fontSize: 16 }}>Log a trade to see your performance dashboard.</div>;
   }
@@ -396,6 +398,12 @@ export default function Dashboard({ trades, period, customRange }) {
               <BarRow label="Expectancy" display={<AnimatedStat value={stats.expectancy} decimals={2} prefix="+" suffix="R" />} />
               <BarRow label="Avg Win" display={<AnimatedStat value={stats.avgWin} decimals={2} prefix="+" suffix="R" />} />
               <BarRow label="Avg Loss" display={<AnimatedStat value={stats.avgLoss} decimals={2} suffix="R" />} />
+              {stats.riskCount >= 2 ? (
+                <BarRow label="Risk Consistency" percent={stats.riskConsistency} display={<AnimatedStat value={stats.riskConsistency} decimals={0} suffix="%" />} />
+              ) : (
+                <BarRow label="Risk Consistency" display="-" sub="Needs at least 2 trades with risk filled in" />
+              )}
+              <BarRow label="Losing Streak" display={streak.current} sub={`Longest in this period: ${streak.longest}`} />
             </BarBox>
           </div>
 
