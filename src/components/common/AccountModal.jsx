@@ -44,9 +44,9 @@ export default function AccountModal({ open, onClose, accounts, activeId, allTra
             </label>
             <div style={{ display: "flex", gap: 8 }}>
               <button type="button" style={{ ...btn, flex: 1 }} onClick={() => setDraft(null)}>Cancel</button>
-              <button type="button" style={{ ...btn, flex: 1, background: C.btnAccent, color: "#fff" }} disabled={!draft.name.trim()} onClick={save}>Save</button>
+              <button type="button" style={{ ...btn, flex: 1, background: C.btnAccent, color: "#fff" }} disabled={!draft.id && !draft.name.trim()} onClick={save}>Save</button>
             </div>
-            {draft.id && draft.id !== "main" && !used && (
+            {draft.id && accounts.length > 1 && draft.id !== "main" && !used && (
               <button type="button" style={{ ...btn, width: "100%", marginTop: 10, color: C.rustRed }} onClick={() => { onDelete(draft.id); setDraft(null); }}>Delete account</button>
             )}
           </>
@@ -55,7 +55,7 @@ export default function AccountModal({ open, onClose, accounts, activeId, allTra
             {accounts.map((a) => (
               <div key={a.id} style={{ display: "flex", gap: 8, marginBottom: 8 }}>
                 <button type="button" style={{ ...btn, flex: 1, textAlign: "left", borderColor: a.id === activeId ? C.btnAccent : C.line }} onClick={() => onSelect(a.id)}>
-                  {a.name}{a.id === activeId ? " (active)" : ""}
+                  {a.name || "Unnamed"}{a.id === activeId ? " (active)" : ""}
                 </button>
                 <button type="button" style={btn} onClick={() => setDraft({ alertDays: 3, rules: "", ...a })}>Edit</button>
               </div>
