@@ -50,7 +50,7 @@ export function computeStats(trades) {
   const total = trades.length;
   if (total === 0) {
     return {
-      total: 0, winRate: 0, totalR: 0, expectancy: 0, avgWin: 0, avgLoss: 0,
+      total: 0, riskConsistency: 0, riskCount: 0, winRate: 0, totalR: 0, expectancy: 0, avgWin: 0, avgLoss: 0,
       scorecard: ["Profitability", "Discipline", "Emotional Control", "Risk Consistency", "Win Rate"].map((m) => ({ metric: m, value: 0 })),
       byRules: { Yes: { count: 0, total: 0 }, Partial: { count: 0, total: 0 }, No: { count: 0, total: 0 } },
     };
