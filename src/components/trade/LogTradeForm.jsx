@@ -45,7 +45,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
 
   return (
     <div style={{ background: C.paperSoftLight, borderRadius: 0, padding: 24, width: "100%", maxWidth: "100%", boxSizing: "border-box", fontSize: 16 }}>
-      {account && (
+      {account && (account.name || account.rules) && (
         <div style={{ padding: "0 0 14px", borderBottom: `1px solid ${C.line}`, fontFamily: SANS }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: C.ink }}>{account.name}</div>
           {account.rules && (
@@ -96,7 +96,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
       <RiskRPanel form={form} updateForm={updateForm} />
       <Field label="Followed Rules?">
         <div style={{ display: "flex", gap: 8 }}>
-          {[["Yes", Check, C.sage], ["No", X, C.rustRed]].map(([value, Icon, color]) => {
+          {[["Yes", Check], ["No", X]].map(([value, Icon]) => {
             const on = form.rules === value;
             return (
               <button
@@ -104,8 +104,8 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
                 onClick={() => updateForm("rules", on ? "" : value)}
                 style={{
                   width: 38, height: 32, display: "flex", alignItems: "center", justifyContent: "center",
-                  border: `1px solid ${on ? color : C.line}`, background: on ? color : "transparent",
-                  color: on ? "#ffffff" : C.faint, cursor: "pointer", padding: 0,
+                  border: `1px solid ${on ? C.ink : C.line}`, background: on ? C.ink : "transparent",
+                  color: on ? C.bg : C.faint, cursor: "pointer", padding: 0,
                 }}
               ><Icon size={16} /></button>
             );
