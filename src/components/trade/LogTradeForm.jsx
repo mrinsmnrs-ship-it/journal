@@ -1,13 +1,13 @@
 // src/components/trade/LogTradeForm.jsx
 import React, { useRef } from "react";
-import { Plus, X, Lock, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, X, Check, Lock, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTheme, SANS } from "../../theme/tokens.js";
 import Field from "../common/Field.jsx";
 import DateField from "../DateField.jsx";
 import TagSelect from "../TagSelect.jsx";
 import RiskRPanel from "./RiskRPanel.jsx";
 
-export default function LogTradeForm({ form, updateForm, toggleEmotion, handleSave, canSave, symbolOptions, onAddSymbolOption, onDeleteSymbolOption, onAddImages, onRemoveImage, imageUploading, isLoggedIn = true, onRequestLogin }) {
+export default function LogTradeForm({ account, form, updateForm, toggleEmotion, handleSave, canSave, symbolOptions, onAddSymbolOption, onDeleteSymbolOption, onAddImages, onRemoveImage, imageUploading, isLoggedIn = true, onRequestLogin }) {
   const C = useTheme();
   const fileInputRef = useRef(null);
 
@@ -45,6 +45,14 @@ export default function LogTradeForm({ form, updateForm, toggleEmotion, handleSa
 
   return (
     <div style={{ background: C.paperSoftLight, borderRadius: 0, padding: 24, width: "100%", maxWidth: "100%", boxSizing: "border-box", fontSize: 16 }}>
+      {account && (
+        <div style={{ padding: "0 0 14px", borderBottom: `1px solid ${C.line}`, fontFamily: SANS }}>
+          <div style={{ fontSize: 14, fontWeight: 700, color: C.ink }}>{account.name}</div>
+          {account.rules && (
+            <div style={{ fontSize: 12.5, color: C.muted, marginTop: 5, whiteSpace: "pre-wrap", lineHeight: 1.5 }}>{account.rules}</div>
+          )}
+        </div>
+      )}
       <Field label="Date">
         <DateField value={form.date} onChange={(d) => updateForm("date", d)} />
       </Field>
@@ -86,6 +94,24 @@ export default function LogTradeForm({ form, updateForm, toggleEmotion, handleSa
         </div>
       </Field>
       <RiskRPanel form={form} updateForm={updateForm} />
+      <Field label="Followed Rules?">
+        <div style={{ display: "flex", gap: 8 }}>
+          {[["Yes", Check, C.sage], ["No", X, C.rustRed]].map(([value, Icon, color]) => {
+            const on = form.rules === value;
+            return (
+              <button
+                key={value} type="button" aria-label={value} aria-pressed={on}
+                onClick={() => updateForm("rules", on ? "" : value)}
+                style={{
+                  width: 38, height: 32, display: "flex", alignItems: "center", justifyContent: "center",
+                  border: `1px solid ${on ? color : C.line}`, background: on ? color : "transparent",
+                  color: on ? "#ffffff" : C.faint, cursor: "pointer", padding: 0,
+                }}
+              ><Icon size={16} /></button>
+            );
+          })}
+        </div>
+      </Field>
       <Field label="Notes" stacked>
         <textarea
           placeholder="Additional notes..."
