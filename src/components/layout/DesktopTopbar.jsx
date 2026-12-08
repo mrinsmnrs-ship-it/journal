@@ -3,7 +3,7 @@ import React from "react";
 import { useTheme } from "../../theme/tokens.js";
 import TopbarActions from "../common/TopbarActions.jsx";
 
-export default function DesktopTopbar({ onLogout, userEmail, isLoggedIn, onOpenLogin }) {
+export default function DesktopTopbar({ onLogout, userEmail, isLoggedIn, onOpenLogin, onSwitchAccount }) {
   const C = useTheme();
   return (
     <div className="desktop-topbar">
@@ -19,7 +19,7 @@ export default function DesktopTopbar({ onLogout, userEmail, isLoggedIn, onOpenL
             {userEmail}
           </span>
         )}
-        <TopbarActions onLogout={onLogout} isLoggedIn={isLoggedIn} onOpenLogin={onOpenLogin} />
+        <TopbarActions onSwitchAccount={onSwitchAccount} onLogout={onLogout} isLoggedIn={isLoggedIn} onOpenLogin={onOpenLogin} />
       </div>
     </div>
   );
