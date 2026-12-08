@@ -17,17 +17,22 @@ function normalizeOptions(raw) {
   );
 }
 
+export const DEFAULT_ACCOUNT = { id: "main", name: "Main Account", rules: "", alertDays: 3 };
+
 export async function loadUserData(uid) {
   const snap = await getDoc(doc(db, "users", uid));
   if (snap.exists()) {
     const data = snap.data();
+    const accounts = data.accounts?.length ? data.accounts : [DEFAULT_ACCOUNT];
     return {
+      accounts,
+      activeAccountId: data.activeAccountId || "main",
       trades: data.trades || [],
       theme: data.theme || "light",
       symbolOptions: normalizeOptions(data.symbolOptions),
     };
   }
-  return { trades: [], theme: "light", symbolOptions: [] };
+  return { trades: [], theme: "light", symbolOptions: [], accounts: [DEFAULT_ACCOUNT], activeAccountId: "main" };
 }
 
 export async function saveUserData(uid, partial) {
