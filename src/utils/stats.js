@@ -118,7 +118,7 @@ export function computeLossStreak(trades) {
     if (t.rActual < 0) current += 1;
     else if (t.rActual > 0) current = 0;
     longest = Math.max(longest, current);
-    if (t.rActual < 0 && current >= 5) alert = { date: t.date, count: current };
+    if (t.rActual < 0 && current >= 5) alert = { date: t.date, createdAt: t.createdAt, count: current };
   });
   return { current, longest, alert };
 }
