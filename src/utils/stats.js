@@ -104,6 +104,21 @@ const emotionalScore = withEmotions.length
       { metric: "Win Rate", value: Math.round(winRate) },
     ],
     byRules,
-    disciplineScore, emotionalScore, riskConsistency,
+    disciplineScore, emotionalScore, riskConsistency, riskCount: risks.length,
   };
+}
+
+// Losing streak: loss berturut-turut. BE (0R) tidak menambah dan tidak memutus.
+export function computeLossStreak(trades) {
+  const sorted = [...trades].sort(
+    (a, b) => parseISO(a.date) - parseISO(b.date) || (a.createdAt || 0) - (b.createdAt || 0)
+  );
+  let current = 0, longest = 0, alert = null;
+  sorted.forEach((t) => {
+    if (t.rActual < 0) current += 1;
+    else if (t.rActual > 0) current = 0;
+    longest = Math.max(longest, current);
+    if (t.rActual < 0 && current >= 5) alert = { date: t.date, count: current };
+  });
+  return { current, longest, alert };
 }
