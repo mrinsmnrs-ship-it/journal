@@ -3,7 +3,7 @@ import React from "react";
 import { useTheme } from "../../theme/tokens.js";
 import TopbarActions from "../common/TopbarActions.jsx";
 
-export default function MobileTopbar({ onLogout, isLoggedIn, onOpenLogin }) {
+export default function MobileTopbar({ onLogout, isLoggedIn, onOpenLogin, onSwitchAccount }) {
   const C = useTheme();
   return (
     <div className="mobile-topbar">
@@ -12,7 +12,7 @@ export default function MobileTopbar({ onLogout, isLoggedIn, onOpenLogin }) {
           <span style={{ fontFamily: "'Press Start 2P', cursive", fontWeight: 400, letterSpacing: "-0.02em", color: C.ink }}>JournalSSSS</span>
         </span>
       </div>
-      <TopbarActions onLogout={onLogout} isLoggedIn={isLoggedIn} onOpenLogin={onOpenLogin} />
+      <TopbarActions onSwitchAccount={onSwitchAccount} onLogout={onLogout} isLoggedIn={isLoggedIn} onOpenLogin={onOpenLogin} />
     </div>
   );
 }
