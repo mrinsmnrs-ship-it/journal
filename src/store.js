@@ -17,13 +17,14 @@ function normalizeOptions(raw) {
   );
 }
 
-export const DEFAULT_ACCOUNT = { id: "main", name: "Main Account", rules: "", alertDays: 3 };
+export const DEFAULT_ACCOUNT = { id: "main", name: "", rules: "", alertDays: 3 };
 
 export async function loadUserData(uid) {
   const snap = await getDoc(doc(db, "users", uid));
   if (snap.exists()) {
     const data = snap.data();
-    const accounts = data.accounts?.length ? data.accounts : [DEFAULT_ACCOUNT];
+    const accounts = (data.accounts?.length ? data.accounts : [DEFAULT_ACCOUNT])
+      .map((a) => (a.name === "Main Account" ? { ...a, name: "" } : a));
     return {
       accounts,
       activeAccountId: data.activeAccountId || "main",
