@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "./firebase";
-import { loadUserData, saveUserData, DEFAULT_ACCOUNT } from "./store";
+import { loadUserData, saveUserData } from "./store";
 import { getAppStyles } from "./styles/index.js";
 
 import {
@@ -21,7 +21,7 @@ import Footer from "./components/layout/Footer.jsx";
 import OrientationGuard from "./components/layout/OrientationGuard.jsx";
 import LoginModal from "./components/common/LoginModal.jsx";
 import LoadingScreen from "./components/common/LoadingScreen.jsx";
-import AccountModal from "./components/common/AccountModal.jsx";
+import ResetModal from "./components/common/ResetModal.jsx";
 import LossStreakAlert from "./components/common/LossStreakAlert.jsx";
 
 import LogTradeForm from "./components/trade/LogTradeForm.jsx";
@@ -47,18 +47,9 @@ function RJournal({ user }) {
   const [isDesktop, setIsDesktop] = useState(
     typeof window !== "undefined" ? window.innerWidth > DESKTOP_BREAKPOINT : true
   );
-  const [allTrades, setTrades] = useState([]);
-  const [accounts, setAccounts] = useState([DEFAULT_ACCOUNT]);
-  const [activeAccountId, setActiveAccountId] = useState("main");
-  const [showAccounts, setShowAccounts] = useState(false);
-  const account = accounts.find((a) => a.id === activeAccountId) || accounts[0];
-  // Trade tanpa akun yang cocok ditampilkan di akun paling atas, supaya tidak tersembunyi.
-  const trades = useMemo(() => {
-    const ids = new Set(accounts.map((a) => a.id));
-    return allTrades.filter(
-      (t) => (ids.has(t.accountId) ? t.accountId : accounts[0].id) === account.id
-    );
-  }, [allTrades, accounts, account.id]);
+  const [trades, setTrades] = useState([]);
+  const [emailConfig, setEmailConfig] = useState(null);
+  const [showReset, setShowReset] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [symbolOptions, setSymbolOptions] = useState([]);
   const [form, setForm] = useState({
@@ -76,16 +67,14 @@ function RJournal({ user }) {
 
   useEffect(() => {
     if (!user) {
-      setTrades([]); setAccounts([DEFAULT_ACCOUNT]); setActiveAccountId("main");
-      setShowAccounts(false); setLoaded(true); return;
+      setTrades([]); setEmailConfig(null); setShowReset(false); setLoaded(true); return;
     }
     setLoaded(false);
     (async () => {
       const data = await loadUserData(user.uid);
       setTrades(data.trades);
       setSymbolOptions(data.symbolOptions);
-      setAccounts(data.accounts);
-      setActiveAccountId(data.activeAccountId);
+      setEmailConfig(data.emailjs);
       setLoaded(true);
     })();
   }, [user]);
@@ -133,14 +122,14 @@ function RJournal({ user }) {
     if (!user) { openLogin(); return; }
     if (!canSave) return;
     const trade = {
-      id: uid(), accountId: account.id, date: form.date || todayISO(), symbol: form.symbol.trim().toUpperCase(),
+      id: uid(), date: form.date || todayISO(), symbol: form.symbol.trim().toUpperCase(),
       direction: form.direction, reason: form.reason.trim(),
       riskPct: form.riskPct === "" ? null : Number(form.riskPct),
       rActual: Number(form.rActual), rules: form.rules || null,
       emotion: form.emotion, notes: form.notes.trim(), createdAt: Date.now(),
       images: form.images || [],
     };
-    const next = [trade, ...allTrades];
+    const next = [trade, ...trades];
     setTrades(next);
     if (user) await saveUserData(user.uid, { trades: next });
     setForm({ date: todayISO(), symbol: "", direction: "", reason: "", riskPct: "", rActual: "", rules: "", emotion: "", notes: "", images: [] });
@@ -164,8 +153,8 @@ function RJournal({ user }) {
     setForm((f) => ({ ...f, images: (f.images || []).filter((_, i) => i !== index) }));
   }
   async function handleDelete(id) {
-    const prev = allTrades;
-    const next = allTrades.filter((t) => t.id !== id);
+    const prev = trades;
+    const next = trades.filter((t) => t.id !== id);
     setTrades(next);
     try {
       if (user) await saveUserData(user.uid, { trades: next });
@@ -175,24 +164,13 @@ function RJournal({ user }) {
       alert("Failed to delete trade. Please try again (check the console for error details).");
     }
   }
-  async function selectAccount(id) {
-    setActiveAccountId(id);
-    setShowAccounts(false);
-    await saveUserData(user.uid, { activeAccountId: id });
+  async function saveEmailConfig(config) {
+    await saveUserData(user.uid, { emailjs: config });
+    setEmailConfig(config);
   }
-  async function saveAccount(data) {
-    const id = data.id || uid();
-    const item = { ...data, id };
-    const next = data.id ? accounts.map((a) => (a.id === id ? item : a)) : [...accounts, item];
-    setAccounts(next);
-    await saveUserData(user.uid, { accounts: next });
-  }
-  async function deleteAccount(id) {
-    const next = accounts.filter((a) => a.id !== id);
-    const active = id === activeAccountId ? "main" : activeAccountId;
-    setAccounts(next);
-    setActiveAccountId(active);
-    await saveUserData(user.uid, { accounts: next, activeAccountId: active });
+  async function resetJournal() {
+    await saveUserData(user.uid, { trades: [] });
+    setTrades([]);
   }
   async function handleLogout() {
     await signOut(auth);
@@ -218,14 +196,14 @@ function RJournal({ user }) {
         <style>{getAppStyles(C, SANS)}</style>
         <div className="app-shell">
           <DesktopTopbar
-            onSwitchAccount={() => loaded && setShowAccounts(true)}
+            onSwitchAccount={() => loaded && setShowReset(true)}
             onLogout={handleLogout}
             userEmail={user?.email}
             isLoggedIn={!!user}
             onOpenLogin={openLogin}
           />
 
-          <MobileTopbar onSwitchAccount={() => loaded && setShowAccounts(true)} onLogout={handleLogout} isLoggedIn={!!user} onOpenLogin={openLogin} />
+          <MobileTopbar onSwitchAccount={() => loaded && setShowReset(true)} onLogout={handleLogout} isLoggedIn={!!user} onOpenLogin={openLogin} />
 
           <PerfMarquee stats={stats} />
 
@@ -243,13 +221,13 @@ function RJournal({ user }) {
               {!loaded ? (
                 <LoadingScreen />
               ) : tab === "log" ? (
-                <LogTradeForm account={account} form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} symbolOptions={symbolOptions} onAddSymbolOption={addSymbolOption} onDeleteSymbolOption={deleteSymbolOption} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
+                <LogTradeForm form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} symbolOptions={symbolOptions} onAddSymbolOption={addSymbolOption} onDeleteSymbolOption={deleteSymbolOption} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
               ) : tab === "journal" ? (
-                <JournalList key={account.id} trades={trades} onDelete={handleDelete} onGoLog={() => setTab("log")} period={journalPeriod} customRange={journalCustomRange} />
+                <JournalList trades={trades} onDelete={handleDelete} onGoLog={() => setTab("log")} period={journalPeriod} customRange={journalCustomRange} />
               ) : tab === "dashboard" ? (
-                <Dashboard key={account.id} trades={trades} period={dashboardPeriod} customRange={dashboardCustomRange} />
+                <Dashboard trades={trades} period={dashboardPeriod} customRange={dashboardCustomRange} />
               ) : (
-                <LogTradeForm account={account} form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} symbolOptions={symbolOptions} onAddSymbolOption={addSymbolOption} onDeleteSymbolOption={deleteSymbolOption} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
+                <LogTradeForm form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} symbolOptions={symbolOptions} onAddSymbolOption={addSymbolOption} onDeleteSymbolOption={deleteSymbolOption} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
               )}
 
               <Footer />
@@ -266,13 +244,14 @@ function RJournal({ user }) {
           accentColor={C.btnAccent}
         />
 
-        {user && loaded && <LossStreakAlert trades={trades} account={account} />}
+        {user && loaded && <LossStreakAlert trades={trades} />}
 
-        <AccountModal
-          open={showAccounts} onClose={() => setShowAccounts(false)}
-          accounts={accounts} activeId={account.id} allTrades={allTrades}
-          onSelect={selectAccount} onSave={saveAccount} onDelete={deleteAccount}
-        />
+        {user && showReset && (
+          <ResetModal
+            email={user.email} config={emailConfig} onClose={() => setShowReset(false)}
+            onSaveConfig={saveEmailConfig} onReset={resetJournal}
+          />
+        )}
 
         <OrientationGuard />
 
