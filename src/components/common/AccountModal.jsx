@@ -39,9 +39,6 @@ export default function AccountModal({ open, onClose, accounts, activeId, allTra
             <label style={{ fontSize: 12, color: C.muted }}>Rules notes
               <textarea style={{ ...input, resize: "vertical" }} rows={5} value={draft.rules} onChange={(e) => set("rules", e.target.value)} placeholder="Max daily loss, max drawdown, ..." />
             </label>
-            <label style={{ fontSize: 12, color: C.muted }}>Losing streak warning (days)
-              <input style={input} type="number" min="1" value={draft.alertDays} onChange={(e) => set("alertDays", e.target.value)} />
-            </label>
             <div style={{ display: "flex", gap: 8 }}>
               <button type="button" style={{ ...btn, flex: 1 }} onClick={() => setDraft(null)}>Cancel</button>
               <button type="button" style={{ ...btn, flex: 1, background: C.btnAccent, color: "#fff" }} disabled={!draft.id && !draft.name.trim()} onClick={save}>Save</button>
