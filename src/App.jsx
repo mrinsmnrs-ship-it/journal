@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "./firebase";
-import { loadUserData, saveUserData } from "./store";
+import { loadUserData, saveUserData, DEFAULT_ACCOUNT } from "./store";
 import { getAppStyles } from "./styles/index.js";
 
 import {
@@ -21,6 +21,8 @@ import Footer from "./components/layout/Footer.jsx";
 import OrientationGuard from "./components/layout/OrientationGuard.jsx";
 import LoginModal from "./components/common/LoginModal.jsx";
 import LoadingScreen from "./components/common/LoadingScreen.jsx";
+import AccountModal from "./components/common/AccountModal.jsx";
+import LossStreakAlert from "./components/common/LossStreakAlert.jsx";
 
 import LogTradeForm from "./components/trade/LogTradeForm.jsx";
 import JournalList from "./components/JournalList.jsx";
@@ -45,7 +47,15 @@ function RJournal({ user }) {
   const [isDesktop, setIsDesktop] = useState(
     typeof window !== "undefined" ? window.innerWidth > DESKTOP_BREAKPOINT : true
   );
-  const [trades, setTrades] = useState([]);
+  const [allTrades, setTrades] = useState([]);
+  const [accounts, setAccounts] = useState([DEFAULT_ACCOUNT]);
+  const [activeAccountId, setActiveAccountId] = useState("main");
+  const [showAccounts, setShowAccounts] = useState(false);
+  const account = accounts.find((a) => a.id === activeAccountId) || accounts[0];
+  const trades = useMemo(
+    () => allTrades.filter((t) => (t.accountId || "main") === account.id),
+    [allTrades, account.id]
+  );
   const [loaded, setLoaded] = useState(false);
   const [symbolOptions, setSymbolOptions] = useState([]);
   const [form, setForm] = useState({
@@ -62,11 +72,17 @@ function RJournal({ user }) {
   const openLogin = () => setShowLogin(true);
 
   useEffect(() => {
-    if (!user) { setLoaded(true); return; }
+    if (!user) {
+      setTrades([]); setAccounts([DEFAULT_ACCOUNT]); setActiveAccountId("main");
+      setShowAccounts(false); setLoaded(true); return;
+    }
+    setLoaded(false);
     (async () => {
       const data = await loadUserData(user.uid);
       setTrades(data.trades);
       setSymbolOptions(data.symbolOptions);
+      setAccounts(data.accounts);
+      setActiveAccountId(data.activeAccountId);
       setLoaded(true);
     })();
   }, [user]);
@@ -114,14 +130,14 @@ function RJournal({ user }) {
     if (!user) { openLogin(); return; }
     if (!canSave) return;
     const trade = {
-      id: uid(), date: form.date || todayISO(), symbol: form.symbol.trim().toUpperCase(),
+      id: uid(), accountId: account.id, date: form.date || todayISO(), symbol: form.symbol.trim().toUpperCase(),
       direction: form.direction, reason: form.reason.trim(),
       riskPct: form.riskPct === "" ? null : Number(form.riskPct),
       rActual: Number(form.rActual), rules: form.rules || null,
       emotion: form.emotion, notes: form.notes.trim(), createdAt: Date.now(),
       images: form.images || [],
     };
-    const next = [trade, ...trades];
+    const next = [trade, ...allTrades];
     setTrades(next);
     if (user) await saveUserData(user.uid, { trades: next });
     setForm({ date: todayISO(), symbol: "", direction: "", reason: "", riskPct: "", rActual: "", rules: "", emotion: "", notes: "", images: [] });
@@ -145,8 +161,8 @@ function RJournal({ user }) {
     setForm((f) => ({ ...f, images: (f.images || []).filter((_, i) => i !== index) }));
   }
   async function handleDelete(id) {
-    const prev = trades;
-    const next = trades.filter((t) => t.id !== id);
+    const prev = allTrades;
+    const next = allTrades.filter((t) => t.id !== id);
     setTrades(next);
     try {
       if (user) await saveUserData(user.uid, { trades: next });
@@ -155,6 +171,25 @@ function RJournal({ user }) {
       setTrades(prev);
       alert("Failed to delete trade. Please try again (check the console for error details).");
     }
+  }
+  async function selectAccount(id) {
+    setActiveAccountId(id);
+    setShowAccounts(false);
+    await saveUserData(user.uid, { activeAccountId: id });
+  }
+  async function saveAccount(data) {
+    const id = data.id || uid();
+    const item = { ...data, id };
+    const next = data.id ? accounts.map((a) => (a.id === id ? item : a)) : [...accounts, item];
+    setAccounts(next);
+    await saveUserData(user.uid, { accounts: next });
+  }
+  async function deleteAccount(id) {
+    const next = accounts.filter((a) => a.id !== id);
+    const active = id === activeAccountId ? "main" : activeAccountId;
+    setAccounts(next);
+    setActiveAccountId(active);
+    await saveUserData(user.uid, { accounts: next, activeAccountId: active });
   }
   async function handleLogout() {
     await signOut(auth);
@@ -180,13 +215,14 @@ function RJournal({ user }) {
         <style>{getAppStyles(C, SANS)}</style>
         <div className="app-shell">
           <DesktopTopbar
+            onSwitchAccount={() => loaded && setShowAccounts(true)}
             onLogout={handleLogout}
             userEmail={user?.email}
             isLoggedIn={!!user}
             onOpenLogin={openLogin}
           />
 
-          <MobileTopbar onLogout={handleLogout} isLoggedIn={!!user} onOpenLogin={openLogin} />
+          <MobileTopbar onSwitchAccount={() => loaded && setShowAccounts(true)} onLogout={handleLogout} isLoggedIn={!!user} onOpenLogin={openLogin} />
 
           <PerfMarquee stats={stats} />
 
@@ -204,13 +240,13 @@ function RJournal({ user }) {
               {!loaded ? (
                 <LoadingScreen />
               ) : tab === "log" ? (
-                <LogTradeForm form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} symbolOptions={symbolOptions} onAddSymbolOption={addSymbolOption} onDeleteSymbolOption={deleteSymbolOption} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
+                <LogTradeForm account={account} form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} symbolOptions={symbolOptions} onAddSymbolOption={addSymbolOption} onDeleteSymbolOption={deleteSymbolOption} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
               ) : tab === "journal" ? (
-                <JournalList trades={trades} onDelete={handleDelete} onGoLog={() => setTab("log")} period={journalPeriod} customRange={journalCustomRange} />
+                <JournalList key={account.id} trades={trades} onDelete={handleDelete} onGoLog={() => setTab("log")} period={journalPeriod} customRange={journalCustomRange} />
               ) : tab === "dashboard" ? (
-                <Dashboard trades={trades} period={dashboardPeriod} customRange={dashboardCustomRange} />
+                <Dashboard key={account.id} trades={trades} period={dashboardPeriod} customRange={dashboardCustomRange} />
               ) : (
-                <LogTradeForm form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} symbolOptions={symbolOptions} onAddSymbolOption={addSymbolOption} onDeleteSymbolOption={deleteSymbolOption} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
+                <LogTradeForm account={account} form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} symbolOptions={symbolOptions} onAddSymbolOption={addSymbolOption} onDeleteSymbolOption={deleteSymbolOption} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
               )}
 
               <Footer />
@@ -225,6 +261,14 @@ function RJournal({ user }) {
           registerItemRef={(key, el) => { navRefs.current[key] = el; }}
           indicator={navIndicator}
           accentColor={C.btnAccent}
+        />
+
+        {user && loaded && <LossStreakAlert trades={trades} account={account} />}
+
+        <AccountModal
+          open={showAccounts} onClose={() => setShowAccounts(false)}
+          accounts={accounts} activeId={account.id} allTrades={allTrades}
+          onSelect={selectAccount} onSave={saveAccount} onDelete={deleteAccount}
         />
 
         <OrientationGuard />
