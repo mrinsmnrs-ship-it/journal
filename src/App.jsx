@@ -52,10 +52,13 @@ function RJournal({ user }) {
   const [activeAccountId, setActiveAccountId] = useState("main");
   const [showAccounts, setShowAccounts] = useState(false);
   const account = accounts.find((a) => a.id === activeAccountId) || accounts[0];
-  const trades = useMemo(
-    () => allTrades.filter((t) => (t.accountId || "main") === account.id),
-    [allTrades, account.id]
-  );
+  // Trade tanpa akun yang cocok ditampilkan di akun paling atas, supaya tidak tersembunyi.
+  const trades = useMemo(() => {
+    const ids = new Set(accounts.map((a) => a.id));
+    return allTrades.filter(
+      (t) => (ids.has(t.accountId) ? t.accountId : accounts[0].id) === account.id
+    );
+  }, [allTrades, accounts, account.id]);
   const [loaded, setLoaded] = useState(false);
   const [symbolOptions, setSymbolOptions] = useState([]);
   const [form, setForm] = useState({
