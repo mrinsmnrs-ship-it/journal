@@ -10,7 +10,7 @@
 //   sebelum benar-benar logout.
 // ============================================================================
 import { useState } from "react";
-import { User, LogOut, ArrowLeftRight } from "lucide-react";
+import { User, LogOut, RotateCcw } from "lucide-react";
 import { useTheme } from "../../theme/tokens.js";
 import ConfirmModal from "./ConfirmModal.jsx";
 
@@ -32,8 +32,8 @@ export default function TopbarActions({ onLogout, isLoggedIn = true, onOpenLogin
     <>
       <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
         {isLoggedIn && (
-          <button type="button" style={iconButtonStyle} onClick={onSwitchAccount} aria-label="Switch account" title="Switch account">
-            <ArrowLeftRight size={15} style={{ color: C.ink }} />
+          <button type="button" style={iconButtonStyle} onClick={onSwitchAccount} aria-label="Reset journal" title="Reset journal">
+            <RotateCcw size={15} style={{ color: C.ink }} />
           </button>
         )}
         <button
