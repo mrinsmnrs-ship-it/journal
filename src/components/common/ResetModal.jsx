@@ -1,7 +1,7 @@
 // Reset jurnal setelah pengguna memasukkan password login lagi.
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth";
+import { EmailAuthProvider, reauthenticateWithCredential, sendPasswordResetEmail } from "firebase/auth";
 import { auth } from "../../firebase";
 import { useTheme, SANS } from "../../theme/tokens.js";
 
@@ -10,11 +10,22 @@ export default function ResetModal({ email, onClose, onReset }) {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  // readOnly sampai diklik, supaya browser tidak mengisi password tersimpan.
+  const [locked, setLocked] = useState(true);
 
   const btn = {
     flex: 1, padding: "10px 0", border: `1px solid ${C.line}`, background: "transparent",
     color: C.ink, fontFamily: SANS, fontSize: 13, fontWeight: 600, cursor: "pointer",
   };
+
+  async function forgot() {
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setMessage(`Password reset link sent to ${email}.`);
+    } catch (err) {
+      setMessage("Could not send the link. Try again later.");
+    }
+  }
 
   async function confirm() {
     if (!password || busy) return;
@@ -44,11 +55,23 @@ export default function ResetModal({ email, onClose, onReset }) {
         <div style={{ fontSize: 13, color: C.muted, lineHeight: 1.5, marginBottom: 14 }}>
           All trades and images will be permanently deleted. Enter your password to confirm.
         </div>
+        <style>{`
+          .reset-input { box-shadow: none; transition: border-color .12s ease, box-shadow .12s ease; }
+          .reset-input:focus { outline: none; border-color: ${C.clay} !important; box-shadow: 0 0 0 3px ${C.clayWash} !important; }
+          .reset-input:autofill { filter: none; box-shadow: 0 0 0 100px ${C.inputBg} inset !important; -webkit-text-fill-color: ${C.ink}; }
+        `}</style>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6, fontSize: 12 }}>
+          <span style={{ color: C.muted, fontWeight: 600 }}>PASSWORD</span>
+          <button type="button" onClick={forgot} style={{ background: "transparent", border: "none", padding: 0, color: C.muted, fontFamily: SANS, fontSize: 11, cursor: "pointer" }}>
+            Forgot password?
+          </button>
+        </div>
         <input
-          type="password" autoComplete="current-password" placeholder="Password" value={password}
+          type="password" name="reset-confirm" autoComplete="new-password" className="reset-input"
+          readOnly={locked} onFocus={() => setLocked(false)} value={password}
           onChange={(e) => setPassword(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && confirm()}
-          style={{ width: "100%", boxSizing: "border-box", background: "transparent", border: `1px solid ${C.line}`, color: C.ink, fontFamily: SANS, fontSize: 16, padding: 10, marginBottom: 12, borderRadius: 0 }}
+          style={{ width: "100%", boxSizing: "border-box", background: C.inputBg, border: `1px solid ${C.line}`, color: C.ink, fontFamily: SANS, fontSize: 16, padding: "12px 14px", marginBottom: 12, borderRadius: 0 }}
         />
         {message && <div style={{ fontSize: 12, marginBottom: 12 }}>{message}</div>}
         <div style={{ display: "flex", gap: 8 }}>
