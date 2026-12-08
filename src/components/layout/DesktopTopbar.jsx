@@ -7,11 +7,7 @@ export default function DesktopTopbar({ onLogout, userEmail, isLoggedIn, onOpenL
   const C = useTheme();
   return (
     <div className="desktop-topbar">
-      <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 22, flexShrink: 0 }}>
-        <span style={{ lineHeight: 1 }}>
-          <span style={{ fontFamily: "'Press Start 2P', cursive", fontWeight: 400, letterSpacing: "-0.02em", color: C.ink }}>JournalSSSS</span>
-        </span>
-      </div>
+      <span />
 
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
         {userEmail && (
