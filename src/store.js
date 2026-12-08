@@ -17,23 +17,18 @@ function normalizeOptions(raw) {
   );
 }
 
-export const DEFAULT_ACCOUNT = { id: "main", name: "", rules: "", alertDays: 3 };
-
 export async function loadUserData(uid) {
   const snap = await getDoc(doc(db, "users", uid));
   if (snap.exists()) {
     const data = snap.data();
-    const accounts = (data.accounts?.length ? data.accounts : [DEFAULT_ACCOUNT])
-      .map((a) => (a.name === "Main Account" ? { ...a, name: "" } : a));
     return {
-      accounts,
-      activeAccountId: data.activeAccountId || "main",
+      emailjs: data.emailjs || null,
       trades: data.trades || [],
       theme: data.theme || "light",
       symbolOptions: normalizeOptions(data.symbolOptions),
     };
   }
-  return { trades: [], theme: "light", symbolOptions: [], accounts: [DEFAULT_ACCOUNT], activeAccountId: "main" };
+  return { trades: [], theme: "light", symbolOptions: [], emailjs: null };
 }
 
 export async function saveUserData(uid, partial) {
