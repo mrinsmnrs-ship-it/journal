@@ -1,6 +1,6 @@
 // src/components/TradeCard.jsx
 import React, { useState } from "react";
-import { ChevronDown, Trash2 } from "lucide-react";
+import { ChevronDown, Trash2, X } from "lucide-react";
 import { SANS, useTheme } from "../theme/tokens.js";
 import { fmtR } from "../utils/format.js";
 import ImageLightbox from "./ImageLightbox.jsx";
@@ -28,7 +28,15 @@ export default function TradeCard({ t, onDelete }) {
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-          <div style={{ fontWeight: 700, fontSize: 19, fontFamily: SANS }}>{t.symbol}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span style={{ fontWeight: 700, fontSize: 19, fontFamily: SANS }}>{t.symbol}</span>
+            {t.rules === "No" && (
+              <span style={{
+                display: "inline-flex", alignItems: "center", gap: 3, border: `1px solid ${C.ink}`,
+                color: C.ink, fontFamily: SANS, fontSize: 10, fontWeight: 600, padding: "2px 5px",
+              }}><X size={10} /> Off rules</span>
+            )}
+          </div>
           <div style={{ fontFamily: SANS, fontSize: 10, color: C.faint }}>{t.date}</div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
