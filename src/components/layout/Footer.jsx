@@ -14,9 +14,9 @@ export default function Footer() {
       className="app-footer"
       style={{
         textAlign: "center",
-        fontSize: 10,
+        fontSize: 8,
         color: C.faint,
-        opacity: 0.6,
+        opacity: 0.5,
         fontFamily: SANS,
         flexShrink: 0,
         marginTop: -6,
