@@ -1,15 +1,22 @@
 // src/components/trade/LogTradeForm.jsx
-import React, { useRef } from "react";
-import { Plus, X, Check, Lock, ChevronLeft, ChevronRight } from "lucide-react";
+import React, { useEffect, useRef } from "react";
+import { Plus, X, Check, Lock } from "lucide-react";
 import { useTheme, SANS } from "../../theme/tokens.js";
 import Field from "../common/Field.jsx";
 import DateField from "../DateField.jsx";
 import TagSelect from "../TagSelect.jsx";
+import RubberSegment from "../RubberSegment.jsx";
 import RiskRPanel from "./RiskRPanel.jsx";
 
 export default function LogTradeForm({ account, form, updateForm, toggleEmotion, handleSave, canSave, symbolOptions, onAddSymbolOption, onDeleteSymbolOption, onAddImages, onRemoveImage, imageUploading, isLoggedIn = true, onRequestLogin }) {
   const C = useTheme();
   const fileInputRef = useRef(null);
+
+  // Segmented control selalu punya 1 pilihan aktif, jadi kalau direction masih
+  // kosong (form baru / habis save) otomatis diisi "Long".
+  useEffect(() => {
+    if (isLoggedIn && !form.direction) updateForm("direction", "Long");
+  }, [isLoggedIn, form.direction]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!isLoggedIn) {
     return (
@@ -68,30 +75,21 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
         />
       </Field>
       <Field label="Direction">
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <button
-            type="button"
-            onClick={() => updateForm("direction", form.direction === "Long" ? "Short" : "Long")}
-            aria-label="Previous"
-            style={{
-              background: "transparent", border: "none", padding: 2, margin: 0,
-              color: C.faint, cursor: "pointer", display: "flex", alignItems: "center",
-            }}
-          ><ChevronLeft size={16} /></button>
-          <span style={{
-            fontFamily: SANS, fontSize: 15, fontWeight: 600, color: C.inputText,
-            minWidth: 46, textAlign: "center",
-          }}>{form.direction}</span>
-          <button
-            type="button"
-            onClick={() => updateForm("direction", form.direction === "Long" ? "Short" : "Long")}
-            aria-label="Next"
-            style={{
-              background: "transparent", border: "none", padding: 2, margin: 0,
-              color: C.faint, cursor: "pointer", display: "flex", alignItems: "center",
-            }}
-          ><ChevronRight size={16} /></button>
-        </div>
+        <RubberSegment
+          items={[
+            { value: "Long", label: "Long" },
+            { value: "Short", label: "Short" },
+          ]}
+          value={form.direction || "Long"}
+          onChange={(v) => updateForm("direction", v)}
+          equalSlots={false}
+          size="md"
+          trackColor="#1c1c1c"
+          thumbColor={C.ink}
+          textColor={C.ink}
+          activeTextColor={C.bg}
+          aria-label="Direction"
+        />
       </Field>
       <RiskRPanel form={form} updateForm={updateForm} />
       <Field label="Followed Rules?">
