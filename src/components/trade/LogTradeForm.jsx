@@ -7,6 +7,7 @@ import RubberSegment from "../RubberSegment.jsx";
 import ScrubField from "../ScrubField.jsx";
 import { todayISO } from "../../utils/date.js";
 import RiskRPanel from "./RiskRPanel.jsx";
+import "./controls.css";
 
 const SYMBOLS = ["NASDAQ", "S&P"];
 const RULES = ["Yes", "No"];
@@ -86,7 +87,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
   }
 
   return (
-    <div style={{ background: C.paperSoftLight, borderRadius: 0, padding: 24, width: "100%", maxWidth: "100%", boxSizing: "border-box", fontSize: 16 }}>
+    <div style={{ background: C.paperSoftLight, borderRadius: 0, padding: "24px 16px", width: "100%", maxWidth: "100%", boxSizing: "border-box", fontSize: 16 }}>
       {account && (account.name || account.rules) && (
         <div style={{ padding: "0 0 14px", borderBottom: `1px solid ${C.line}`, fontFamily: SANS }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: C.ink }}>{account.name}</div>
@@ -97,7 +98,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
       )}
       <Field label="Date">
         {/* Bulan terkunci (bulan ini), cuma angka tanggal yang digeser */}
-        <span style={{ display: "flex", color: C.inputText, fontFamily: SANS }}>
+        <span className="ctl-wrap" style={{ color: C.inputText, fontFamily: SANS }}>
           <ScrubField
             label={dt.monthLabel}
             suffix=""
@@ -114,32 +115,38 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
         </span>
       </Field>
       <Field label="Symbol">
-        <RubberSegment
-          items={SEG_ITEMS(SYMBOLS)}
-          value={SYMBOLS.includes(form.symbol) ? form.symbol : SYMBOLS[0]}
-          onChange={(v) => updateForm("symbol", v)}
-          aria-label="Symbol"
-          {...segStyle}
-        />
+        <div className="ctl-wrap">
+          <RubberSegment
+            items={SEG_ITEMS(SYMBOLS)}
+            value={SYMBOLS.includes(form.symbol) ? form.symbol : SYMBOLS[0]}
+            onChange={(v) => updateForm("symbol", v)}
+            aria-label="Symbol"
+            {...segStyle}
+          />
+        </div>
       </Field>
       <Field label="Direction">
-        <RubberSegment
-          items={SEG_ITEMS(["Long", "Short"])}
-          value={form.direction || "Long"}
-          onChange={(v) => updateForm("direction", v)}
-          aria-label="Direction"
-          {...segStyle}
-        />
+        <div className="ctl-wrap">
+          <RubberSegment
+            items={SEG_ITEMS(["Long", "Short"])}
+            value={form.direction || "Long"}
+            onChange={(v) => updateForm("direction", v)}
+            aria-label="Direction"
+            {...segStyle}
+          />
+        </div>
       </Field>
       <RiskRPanel form={form} updateForm={updateForm} />
       <Field label="Followed Rules?">
-        <RubberSegment
-          items={SEG_ITEMS(RULES)}
-          value={RULES.includes(form.rules) ? form.rules : "Yes"}
-          onChange={(v) => updateForm("rules", v)}
-          aria-label="Followed Rules?"
-          {...segStyle}
-        />
+        <div className="ctl-wrap">
+          <RubberSegment
+            items={SEG_ITEMS(RULES)}
+            value={RULES.includes(form.rules) ? form.rules : "Yes"}
+            onChange={(v) => updateForm("rules", v)}
+            aria-label="Followed Rules?"
+            {...segStyle}
+          />
+        </div>
       </Field>
       <Field label="Notes" stacked>
         <textarea
