@@ -7,13 +7,14 @@
 // ============================================================================
 import { useTheme, SANS, LABEL_FONT } from "../../theme/tokens.js";
 import ScrubField from "../ScrubField.jsx";
+import "./controls.css";
 
 // Satuan angka & batas tiap field. Ubah di sini kalau mau ganti range.
 //  - step       : kelipatan per geser (juga menentukan jumlah desimal)
 //  - sensitivity: berapa px geser untuk 1 step (makin besar = makin lambat)
 const R_FIELDS = [
-  { key: "riskPct", label: "Risk (%)", chip: "Risk", suffix: "%", step: 0.05, min: 0, max: 20, sensitivity: 3 },
-  { key: "rActual", label: "R Actual", chip: "R", suffix: "R", step: 0.1, min: -10, max: 10, sensitivity: 3 },
+  { key: "riskPct", label: "Risk (%)", chip: "", suffix: "%", step: 0.05, min: 0, max: 20, sensitivity: 3 },
+  { key: "rActual", label: "R-Multiple", chip: "", suffix: "R", step: 0.1, min: -10, max: 10, sensitivity: 3 },
 ];
 
 export default function RiskRPanel({ form, updateForm }) {
@@ -28,14 +29,13 @@ export default function RiskRPanel({ form, updateForm }) {
           <div key={key} style={{
             width: "100%", boxSizing: "border-box", display: "flex", alignItems: "center",
             justifyContent: "space-between", gap: 12, padding: "14px 0",
-            borderBottom: `1px solid ${C.line}`,
           }}>
             <span style={{
-              fontFamily: LABEL_FONT, fontSize: 13, fontWeight: 600, letterSpacing: "0.01em",
+              fontFamily: LABEL_FONT, fontSize: 16, fontWeight: 600, letterSpacing: "0.01em",
               color: C.muted, flexShrink: 0,
             }}>{label}</span>
             {/* ScrubField mewarisi warna teks dari parent (currentColor) */}
-            <span style={{ display: "flex", color: C.inputText, fontFamily: SANS }}>
+            <span className="ctl-wrap" style={{ color: C.inputText, fontFamily: SANS }}>
               <ScrubField
                 label={chip}
                 suffix={suffix}
