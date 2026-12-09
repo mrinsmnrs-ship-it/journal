@@ -98,6 +98,8 @@ export default function SwipeRow({
   const live = useRef({});
   const foldTimer = useRef(undefined);
   const heading = useRef(null);
+  const settling = useRef(false); // true selama animasi geser/balik masih jalan
+  const settleId = useRef(0);
 
   const x = useMotionValue(0);
   const spread = useMotionValue(0);
@@ -110,6 +112,21 @@ export default function SwipeRow({
   const shift = useTransform([exposed, spread], ([e, p]) => p * Math.max(0, e - A));
   const blockXf = useTransform(shift, v => `translateX(${s * v}px)`);
   const glyphXf = useTransform([shift, landed], ([v, l]) => `translateX(${-s * l * (v - (w.current - A) / 2)}px)`);
+
+  // rail (tombol sampah) disembunyikan total kalau tidak sedang tergeser
+  const railVis = useTransform(exposed, e => (e > 0.5 ? 'visible' : 'hidden'));
+
+  // tandai animasi sedang berjalan; selesai -> settling=false
+  const track = controls => {
+    const id = ++settleId.current;
+    settling.current = true;
+    const done = () => {
+      if (settleId.current === id) settling.current = false;
+    };
+    controls.then(done, done);
+    setTimeout(done, 700); // pengaman kalau promise tidak pernah selesai
+    return controls;
+  };
 
   const map = raw => {
     const W = w.current;
@@ -157,16 +174,18 @@ export default function SwipeRow({
   const settle = (target, v = 0) => {
     heading.current = target;
     if (reduce) {
-      animate(x, s * target, { duration: 0.2, ease: EASE_OUT });
+      track(animate(x, s * target, { duration: 0.2, ease: EASE_OUT }));
       return;
     }
     const flick = Math.abs(v) >= FLICK;
-    animate(
-      x,
-      s * target,
-      flick
-        ? { type: 'spring', duration: 0.4, bounce: snapBounce, velocity: s * clamp(v, -VMAX, VMAX) }
-        : { ...SPRING_UI, velocity: s * v }
+    track(
+      animate(
+        x,
+        s * target,
+        flick
+          ? { type: 'spring', duration: 0.4, bounce: snapBounce, velocity: s * clamp(v, -VMAX, VMAX) }
+          : { ...SPRING_UI, velocity: s * v }
+      )
     );
   };
   const setSpread = on => {
@@ -217,7 +236,8 @@ export default function SwipeRow({
 
   const down = e => {
     // locked TIDAK dicek di sini supaya tap tetap terbaca (lihat move & up)
-    if (disabled || n === 0 || phase !== 'idle' || grip.current || e.button !== 0) return;
+    // settling.current: tunggu animasi geser/balik selesai dulu, baru boleh disentuh lagi
+    if (disabled || n === 0 || phase !== 'idle' || settling.current || grip.current || e.button !== 0) return;
     x.stop();
     heading.current = null;
     grip.current = {
@@ -362,7 +382,7 @@ export default function SwipeRow({
         <motion.div
           id={railId}
           className="swipe-row__rail"
-          style={{ transform: railXf }}
+          style={{ transform: railXf, visibility: railVis }}
           inert={!open ? '' : undefined}
           aria-hidden={!open}
         >
