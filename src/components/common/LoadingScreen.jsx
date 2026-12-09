@@ -12,31 +12,31 @@
 // at 100 yet when the reset fired.
 import React from "react";
 import CountUp from "../../CountUp.jsx";
-import { MONO } from "../../theme/tokens.js";
+import { SANS } from "../../theme/tokens.js";
 
 export default function LoadingScreen() {
   return (
     <div
       style={{
-        position: "fixed",
+        position: "absolute",
         inset: 0,
         background: "#000000",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        fontFamily: MONO,
+        fontFamily: SANS,
         zIndex: 9999,
       }}
     >
       <div
         style={{
-          fontSize: "clamp(56px, 14vw, 108px)",
+          fontSize: 56,
           fontWeight: 700,
           letterSpacing: "-0.02em",
           color: "#eaeaea",
           fontVariantNumeric: "tabular-nums",
           lineHeight: 1,
-          fontFamily: MONO,
+          fontFamily: SANS,
         }}
       >
         <CountUp from={0} to={100} duration={0.8} />
