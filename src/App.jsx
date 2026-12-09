@@ -51,7 +51,6 @@ function RJournal({ user }) {
   const [emailConfig, setEmailConfig] = useState(null);
   const [showReset, setShowReset] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const [symbolOptions, setSymbolOptions] = useState([]);
   const [form, setForm] = useState({
     date: todayISO(), symbol: "", direction: "", reason: "",
     riskPct: "", rActual: "", rules: "", emotion: "", notes: "",
@@ -73,7 +72,6 @@ function RJournal({ user }) {
     (async () => {
       const data = await loadUserData(user.uid);
       setTrades(data.trades);
-      setSymbolOptions(data.symbolOptions);
       setEmailConfig(data.emailjs);
       setLoaded(true);
     })();
@@ -105,17 +103,6 @@ function RJournal({ user }) {
   function updateForm(key, val) { setForm((f) => ({ ...f, [key]: val })); }
   function toggleEmotion(e) {
     setForm((f) => ({ ...f, emotion: f.emotion === e ? "" : e }));
-  }
-  async function addSymbolOption(opt) {
-    if (!opt || symbolOptions.some((o) => o.value === opt)) return;
-    const next = [...symbolOptions, { value: opt, createdAt: Date.now() }];
-    setSymbolOptions(next);
-    if (user) await saveUserData(user.uid, { symbolOptions: next });
-  }
-  async function deleteSymbolOption(opt) {
-    const next = symbolOptions.filter((o) => o.value !== opt);
-    setSymbolOptions(next);
-    if (user) await saveUserData(user.uid, { symbolOptions: next });
   }
   const canSave = !!user && form.symbol.trim() && form.direction && form.rActual !== "";
   async function handleSave() {
@@ -228,13 +215,13 @@ function RJournal({ user }) {
               {!loaded ? (
                 <LoadingScreen />
               ) : tab === "log" ? (
-                <LogTradeForm form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} symbolOptions={symbolOptions} onAddSymbolOption={addSymbolOption} onDeleteSymbolOption={deleteSymbolOption} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
+                <LogTradeForm form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
               ) : tab === "journal" ? (
                 <JournalList trades={trades} onDelete={handleDelete} onGoLog={() => setTab("log")} period={journalPeriod} customRange={journalCustomRange} />
               ) : tab === "dashboard" ? (
                 <Dashboard trades={trades} period={dashboardPeriod} customRange={dashboardCustomRange} />
               ) : (
-                <LogTradeForm form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} symbolOptions={symbolOptions} onAddSymbolOption={addSymbolOption} onDeleteSymbolOption={deleteSymbolOption} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
+                <LogTradeForm form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
               )}
             </div>
           </div>
