@@ -57,7 +57,7 @@ export default function JournalList({ trades, onDelete, onGoLog, period, customR
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 14, width: "100%", maxWidth: "100%" }}>
           {filteredTrades.map((t) => (
-            <TradeCard key={t.id} t={t} onDelete={() => setConfirmId(t.id)} />
+            <TradeCard key={t.id} t={t} onDelete={() => setConfirmId(t.id)} onSwipeDelete={() => onDelete(t.id)} />
           ))}
         </div>
       )}
@@ -106,4 +106,4 @@ export default function JournalList({ trades, onDelete, onGoLog, period, customR
       </AnimatePresence>
     </div>
   );
-                    }
+}
