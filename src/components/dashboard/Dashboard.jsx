@@ -398,12 +398,8 @@ export default function Dashboard({ trades, period, customRange }) {
               <BarRow label="Expectancy" display={<AnimatedStat value={stats.expectancy} decimals={2} prefix="+" suffix="R" />} />
               <BarRow label="Avg Win" display={<AnimatedStat value={stats.avgWin} decimals={2} prefix="+" suffix="R" />} />
               <BarRow label="Avg Loss" display={<AnimatedStat value={stats.avgLoss} decimals={2} suffix="R" />} />
-              {stats.riskCount >= 2 ? (
-                <BarRow label="Risk Consistency" percent={stats.riskConsistency} display={<AnimatedStat value={stats.riskConsistency} decimals={0} suffix="%" />} />
-              ) : (
-                <BarRow label="Risk Consistency" display="-" sub="Needs at least 2 trades with risk filled in" />
-              )}
-              <BarRow label="Losing Streak" display={streak.current} sub={`Longest in this period: ${streak.longest}`} />
+              <BarRow label="Risk Consistency" display={stats.riskCount >= 2 ? <AnimatedStat value={stats.riskConsistency} decimals={0} suffix="%" /> : "-"} />
+              <BarRow label="Losing Streak" display={streak.current} />
             </BarBox>
           </div>
 
