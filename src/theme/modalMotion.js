@@ -24,11 +24,25 @@ export const backdropMotion = {
   exit: { opacity: 0, transition: { duration: 0.12, ease: "easeIn" } },
 };
 
-// Props motion untuk kartu popup: hanya opacity + transform (GPU).
+// Props motion untuk kartu popup.
+// PENTING: transform dianimasikan sebagai SATU string (bukan y/scale terpisah)
+// supaya jalan lewat Web Animations API di GPU/compositor -> tidak tersendat
+// walau main thread sedang sibuk (render React, Firebase, dll).
+// Kurva masuk punya overshoot sangat kecil (y2 > 1) -> terasa seperti spring.
+export const EASE_SPRING = [0.22, 1.25, 0.36, 1];
 export const cardMotion = {
-  initial: { opacity: 0, y: 8, scale: 0.98 },
-  animate: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.22, ease: EASE_OUT } },
-  exit: { opacity: 0, y: 4, scale: 0.99, transition: { duration: 0.12, ease: EASE_IN } },
+  initial: { opacity: 0, transform: "translateY(10px) scale(0.97)" },
+  animate: {
+    opacity: 1, transform: "translateY(0px) scale(1)",
+    transition: {
+      opacity: { duration: 0.18, ease: "easeOut" },
+      transform: { duration: 0.34, ease: EASE_SPRING },
+    },
+  },
+  exit: {
+    opacity: 0, transform: "translateY(4px) scale(0.985)",
+    transition: { duration: 0.13, ease: EASE_IN },
+  },
 };
 
 // Gaya overlay penuh layar; z = zIndex, pad = jarak tepi layar.
