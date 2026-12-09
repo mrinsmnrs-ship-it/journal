@@ -1,11 +1,10 @@
 // ============================================================================
 // components/common/Field.jsx
 // -----------------------------------------------------------------------------
-// Wrapper label + input generik. Dipakai di semua form (Log Trade, dll)
-// supaya jarak & style label konsisten di satu tempat.
-// Style "table row": tanpa border kotak, cuma garis bawah. Label rata kiri,
-// isian/hasil rata kanan. Pakai stacked=true untuk field yang butuh baris
-// sendiri (mis. Notes / textarea) — label tetap di atas, isian di bawahnya.
+// Wrapper label + kontrol untuk form Log Trade. Label kecil di pojok kiri atas,
+// kontrolnya di bawahnya selebar kolom. Dipakai di dalam grid 2 kolom
+// (lihat LogTradeForm.jsx), jadi tiap Field = 1 sel. Tanpa garis pembatas.
+// Pakai stacked=true untuk field yang butuh satu baris penuh (mis. Notes).
 // ============================================================================
 import { useTheme, LABEL_FONT } from "../../theme/tokens.js";
 
@@ -13,28 +12,23 @@ export default function Field({ label, children, stacked = false }) {
   const C = useTheme();
 
   const labelStyle = {
-    fontFamily: LABEL_FONT, fontSize: 16, fontWeight: 600, letterSpacing: "0.01em",
-    color: C.muted,
+    fontFamily: LABEL_FONT, fontSize: 12, fontWeight: 600, letterSpacing: "0.01em",
+    color: C.muted, padding: "0 2px", marginBottom: 6,
   };
 
   if (stacked) {
     return (
-      <div style={{ padding: "14px 0", borderBottom: `1px solid ${C.line}` }}>
-        <div style={{ ...labelStyle, marginBottom: 10 }}>{label}</div>
+      <div style={{ marginTop: 18 }}>
+        <div style={labelStyle}>{label}</div>
         {children}
       </div>
     );
   }
 
   return (
-    <div style={{
-      display: "flex", alignItems: "center", justifyContent: "space-between",
-      gap: 12, padding: "14px 0", borderBottom: `1px solid ${C.line}`,
-    }}>
-      <div style={{ ...labelStyle, flexShrink: 0 }}>{label}</div>
-      <div style={{ flex: 1, minWidth: 0, display: "flex", justifyContent: "flex-end" }}>
-        {children}
-      </div>
+    <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+      <div style={labelStyle}>{label}</div>
+      {children}
     </div>
   );
 }
