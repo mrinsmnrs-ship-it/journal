@@ -6,6 +6,7 @@
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
+import { backdropMotion, cardMotion, backdropStyle, MODAL_SHADOW, MODAL_RADIUS, CONTROL_RADIUS } from "../../theme/modalMotion.js";
 import { X } from "lucide-react";
 import { useTheme, SANS } from "../../theme/tokens.js";
 import LightbulbIcon from "./LightbulbIcon.jsx";
@@ -47,15 +48,9 @@ export default function HelpModal({ open, onClose }) {
       {open && (
         <motion.div
           onClick={onClose}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          {...backdropMotion}
           style={{
-            position: "fixed", inset: 0, zIndex: 60,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            padding: 20, boxSizing: "border-box",
-            background: "rgba(0,0,0,0.6)",
+            ...backdropStyle(60, 20),
           }}
         >
           <motion.div
@@ -63,15 +58,12 @@ export default function HelpModal({ open, onClose }) {
             aria-modal="true"
             aria-label="How to use"
             onClick={(e) => e.stopPropagation()}
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.94 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            {...cardMotion}
             style={{
               position: "relative", width: "100%", maxWidth: 420,
               maxHeight: "85vh", overflowY: "auto",
               background: C.paper, border: `1px solid ${C.line}`,
-              boxShadow: C.shadowModal, borderRadius: 0,
+              boxShadow: MODAL_SHADOW, borderRadius: MODAL_RADIUS,
               padding: 24, fontFamily: SANS, color: C.ink,
               boxSizing: "border-box",
             }}
