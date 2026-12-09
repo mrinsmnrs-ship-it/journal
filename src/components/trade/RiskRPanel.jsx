@@ -1,11 +1,13 @@
 // ============================================================================
 // components/trade/RiskRPanel.jsx
 // -----------------------------------------------------------------------------
-// Panel "Risk (%)" dan "R Actual" di form Log Trade. Tiap baris pakai
-// ScrubField: geser kiri/kanan untuk ubah nilai, ketuk untuk ketik manual.
-// Value disimpan di form sebagai string (sama seperti sebelumnya).
+// "Risk (%)" dan "R-Multiple" di form Log Trade. Tiap field pakai ScrubField:
+// geser kiri/kanan untuk ubah nilai, ketuk untuk ketik manual.
+// Komponen ini mengembalikan 2 sel (Fragment), jadi harus dirender di dalam
+// grid 2 kolom milik LogTradeForm. Value disimpan di form sebagai string.
 // ============================================================================
-import { useTheme, SANS, LABEL_FONT } from "../../theme/tokens.js";
+import { useTheme, SANS } from "../../theme/tokens.js";
+import Field from "../common/Field.jsx";
 import ScrubField from "../ScrubField.jsx";
 import "./controls.css";
 
@@ -13,32 +15,24 @@ import "./controls.css";
 //  - step       : kelipatan per geser (juga menentukan jumlah desimal)
 //  - sensitivity: berapa px geser untuk 1 step (makin besar = makin lambat)
 const R_FIELDS = [
-  { key: "riskPct", label: "Risk (%)", chip: "", suffix: "%", step: 0.05, min: 0, max: 20, sensitivity: 3 },
-  { key: "rActual", label: "R-Multiple", chip: "", suffix: "R", step: 0.1, min: -10, max: 10, sensitivity: 3 },
+  { key: "riskPct", label: "Risk (%)", suffix: "%", step: 0.05, min: 0, max: 20, sensitivity: 3 },
+  { key: "rActual", label: "R-Multiple", suffix: "R", step: 0.1, min: -10, max: 10, sensitivity: 3 },
 ];
 
 export default function RiskRPanel({ form, updateForm }) {
   const C = useTheme();
 
   return (
-    <div style={{ marginBottom: 22 }}>
-      {R_FIELDS.map(({ key, label, chip, suffix, step, min, max, sensitivity }) => {
+    <>
+      {R_FIELDS.map(({ key, label, suffix, step, min, max, sensitivity }) => {
         const raw = form[key];
         const numeric = raw === "" || raw === undefined || raw === null || isNaN(Number(raw)) ? 0 : Number(raw);
         return (
-          <div key={key} style={{
-            width: "100%", boxSizing: "border-box", display: "flex", alignItems: "center",
-            justifyContent: "space-between", gap: 12, padding: "14px 0",
-            borderBottom: `1px solid ${C.line}`,
-          }}>
-            <span style={{
-              fontFamily: LABEL_FONT, fontSize: 16, fontWeight: 600, letterSpacing: "0.01em",
-              color: C.muted, flexShrink: 0,
-            }}>{label}</span>
+          <Field key={key} label={label}>
             {/* ScrubField mewarisi warna teks dari parent (currentColor) */}
             <span className="ctl-wrap" style={{ color: C.inputText, fontFamily: SANS }}>
               <ScrubField
-                label={chip}
+                label=""
                 suffix={suffix}
                 value={numeric}
                 min={min}
@@ -50,9 +44,9 @@ export default function RiskRPanel({ form, updateForm }) {
                 onChange={(v) => updateForm(key, String(v))}
               />
             </span>
-          </div>
+          </Field>
         );
       })}
-    </div>
+    </>
   );
 }
