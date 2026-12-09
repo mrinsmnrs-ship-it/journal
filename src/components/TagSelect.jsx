@@ -7,6 +7,7 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
+import { backdropMotion, cardMotion, backdropStyle, MODAL_SHADOW, MODAL_RADIUS, CONTROL_RADIUS } from "../theme/modalMotion.js";
 import { X } from "lucide-react";
 import { SANS, useTheme } from "../theme/tokens.js";
 import Tag from "./common/Tag.jsx";
@@ -77,28 +78,19 @@ export default function TagSelect({ value, onChange, options, onAddOption, onDel
       {open && (
         <motion.div
           onClick={closeMenu}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15, ease: "easeOut" }}
+          {...backdropMotion}
           style={{
-            position: "fixed", inset: 0, zIndex: 29,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            padding: 16, boxSizing: "border-box",
-            background: "rgba(0,0,0,0.35)",
+            ...backdropStyle(29, 16),
           }}
         >
           <motion.div
             onClick={(e) => e.stopPropagation()}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
+            {...cardMotion}
             style={{
               width: "min(88vw, 320px)", maxWidth: 320, maxHeight: "min(80vh, 440px)",
               display: "flex", flexDirection: "column", color: C.ink,
-              background: C.paperSoftLight, border: "none", borderRadius: 0,
-              boxShadow: C.shadowModal,
+              background: C.paperSoftLight, border: "none", borderRadius: MODAL_RADIUS,
+              boxShadow: MODAL_SHADOW,
             }}>
             <div style={{ padding: "14px 14px 12px 14px", flexShrink: 0, borderBottom: `1px solid ${C.line}` }}>
               <input
