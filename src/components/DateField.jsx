@@ -4,6 +4,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
+import { backdropMotion, cardMotion, backdropStyle, MODAL_SHADOW, MODAL_RADIUS, CONTROL_RADIUS } from "../theme/modalMotion.js";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { SANS, useTheme } from "../theme/tokens.js";
 import { fmtDateDisplay } from "../utils/date.js";
@@ -62,27 +63,18 @@ export default function DateField({ value, onChange, align = "left", autoOpen = 
       {open && (
         <motion.div
           onClick={() => setOpen(false)}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15, ease: "easeOut" }}
+          {...backdropMotion}
           style={{
-            position: "fixed", inset: 0, zIndex: 29,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            padding: 16, boxSizing: "border-box",
-            background: "rgba(0,0,0,0.35)",
+            ...backdropStyle(29, 16),
           }}
         >
           <motion.div
             onClick={(e) => e.stopPropagation()}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
+            {...cardMotion}
             style={{
               width: "min(85vw, 280px)", maxWidth: 280, color: C.ink,
-              background: C.paper, border: `1px solid ${C.line}`, borderRadius: 0, padding: 16,
-              boxShadow: C.shadowModal,
+              background: C.paper, border: `1px solid ${C.line}`, borderRadius: MODAL_RADIUS, padding: 16,
+              boxShadow: MODAL_SHADOW,
             }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
             <button type="button" onClick={prevMonth} style={{ background: "transparent", border: "none", cursor: "pointer", color: C.inkSoft, padding: 4, display: "flex" }}>
