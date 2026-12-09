@@ -4,7 +4,7 @@
 // Biru: 2 win beruntun di jurnal hari ini, sampai ganti hari.
 // Biru: profit bulan berjalan (risk % x R) pernah mencapai 10%, sampai tanggal 1 bulan depan.
 import { useState, useEffect } from "react";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import { useTheme, SANS } from "../../theme/tokens.js";
 import { computeLossStreak } from "../../utils/stats.js";
 import { parseISO } from "../../utils/date.js";
@@ -12,8 +12,14 @@ import { parseISO } from "../../utils/date.js";
 export default function LossStreakAlert({ trades }) {
   const C = useTheme();
   const [now, setNow] = useState(Date.now());
+  const [slot, setSlot] = useState(0);
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  // Kalau ada beberapa notif, tampil satu per satu bergantian tiap 5 detik.
+  useEffect(() => {
+    const id = setInterval(() => setSlot((n) => n + 1), 5000);
     return () => clearInterval(id);
   }, []);
 
@@ -60,45 +66,46 @@ export default function LossStreakAlert({ trades }) {
 
   const pad = (n) => String(n).padStart(2, "0");
   const timer = (sec) => `${Math.floor(sec / 86400)}d ${pad(Math.floor(sec / 3600) % 24)}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`;
-  const box = {
-    padding: "5px 12px 6px", borderRadius: "0 0 8px 8px", color: "#fff", boxShadow: C.shadowPopover,
-  };
+  const items = [];
+  if (left > 0) items.push({ key: "streak", color: C.popupDangerRed, text: `${alert.count} losses in a row. Stop and review.`, time: timer(left) });
+  if (dayLoss2) items.push({ key: "dayloss", color: "#D97706", text: "2 losses in a row today. Take a break.", time: timer(dayLeft) });
+  if (dayWin2) items.push({ key: "daywin", color: C.btnAccent, text: "2 wins in a row today. Consider stopping.", time: timer(dayLeft) });
+  if (targetHit) items.push({ key: "target", color: C.btnAccent, text: "10% monthly profit reached. Consider stopping.", time: timer(monthLeft) });
+  const index = slot % items.length;
+  const item = items[index];
 
+  // Kotak berukuran tetap dan memotong isinya: notif lama keluar ke atas
+  // sementara notif baru masuk dari bawah, searah sehingga tidak bertabrakan.
   return (
     <motion.div
       role="alert"
-      initial={{ y: -14, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
+      initial={{ y: "-100%" }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
       style={{
-        position: "absolute", top: 0, left: 12, whiteSpace: "nowrap", textAlign: "center",
-        display: "flex", flexDirection: "column",
-        alignItems: "flex-start", gap: 3, fontFamily: SANS, fontSize: 11, lineHeight: 1.4, pointerEvents: "none",
+        position: "absolute", top: 0, left: 12, width: 252, maxWidth: "calc(100vw - 120px)", height: 42,
+        overflow: "hidden", borderRadius: "0 0 8px 8px", boxShadow: C.shadowPopover, pointerEvents: "none",
       }}
     >
-      {left > 0 && (
-        <div style={{ ...box, background: C.popupDangerRed }}>
-          <div style={{ fontWeight: 700 }}>{alert.count} losses in a row. Stop and review.</div>
-          <div style={{ fontVariantNumeric: "tabular-nums" }}>{timer(left)}</div>
-        </div>
-      )}
-      {dayLoss2 && (
-        <div style={{ ...box, background: "#D97706" }}>
-          <div style={{ fontWeight: 700 }}>2 losses in a row today. Take a break.</div>
-          <div style={{ fontVariantNumeric: "tabular-nums" }}>{timer(dayLeft)}</div>
-        </div>
-      )}
-      {dayWin2 && (
-        <div style={{ ...box, background: C.btnAccent }}>
-          <div style={{ fontWeight: 700 }}>2 wins in a row today. Consider stopping.</div>
-          <div style={{ fontVariantNumeric: "tabular-nums" }}>{timer(dayLeft)}</div>
-        </div>
-      )}
-      {targetHit && (
-        <div style={{ ...box, background: C.btnAccent }}>
-          <div style={{ fontWeight: 700 }}>10% monthly profit reached. Consider stopping.</div>
-          <div style={{ fontVariantNumeric: "tabular-nums" }}>{timer(monthLeft)}</div>
-        </div>
-      )}
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={item.key}
+          initial={{ y: "100%" }}
+          animate={{ y: 0 }}
+          exit={{ y: "-100%" }}
+          transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+          style={{
+            position: "absolute", inset: 0, display: "flex", flexDirection: "column", justifyContent: "center",
+            textAlign: "center", whiteSpace: "nowrap", color: "#fff", background: item.color,
+            fontFamily: SANS, fontSize: 11, lineHeight: 1.4,
+          }}
+        >
+          <div style={{ fontWeight: 700 }}>{item.text}</div>
+          <div style={{ fontVariantNumeric: "tabular-nums" }}>
+            {item.time}{items.length > 1 ? `  ·  ${index + 1}/${items.length}` : ""}
+          </div>
+        </motion.div>
+      </AnimatePresence>
     </motion.div>
   );
 }
