@@ -29,6 +29,7 @@ export default function RiskRPanel({ form, updateForm }) {
           <div key={key} style={{
             width: "100%", boxSizing: "border-box", display: "flex", alignItems: "center",
             justifyContent: "space-between", gap: 12, padding: "14px 0",
+            borderBottom: `1px solid ${C.line}`,
           }}>
             <span style={{
               fontFamily: LABEL_FONT, fontSize: 16, fontWeight: 600, letterSpacing: "0.01em",
