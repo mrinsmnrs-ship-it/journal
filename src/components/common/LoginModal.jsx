@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
+import { backdropMotion, cardMotion, backdropStyle, MODAL_SHADOW, MODAL_RADIUS, CONTROL_RADIUS } from "../../theme/modalMotion.js";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -92,15 +93,9 @@ export default function LoginModal({ open, onClose }) {
       {open && (
         <motion.div
           onClick={onClose}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          {...backdropMotion}
           style={{
-            position: "fixed", inset: 0, zIndex: 70,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            padding: 20, boxSizing: "border-box",
-            background: "rgba(0,0,0,0.6)",
+            ...backdropStyle(70, 20),
           }}
         >
           <motion.div
@@ -108,15 +103,12 @@ export default function LoginModal({ open, onClose }) {
             aria-modal="true"
             aria-label="Log in"
             onClick={(e) => e.stopPropagation()}
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.94 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            {...cardMotion}
             style={{
               position: "relative", width: "100%", maxWidth: 380,
               maxHeight: "85vh", overflowY: "auto",
               background: C.paper, border: `1px solid ${C.line}`,
-              boxShadow: C.shadowModal, borderRadius: 0,
+              boxShadow: MODAL_SHADOW, borderRadius: MODAL_RADIUS,
               padding: 32, fontFamily: SANS, color: C.ink,
               boxSizing: "border-box",
             }}
@@ -135,7 +127,7 @@ export default function LoginModal({ open, onClose }) {
             </div>
 
             <div style={{
-              display: "flex", background: C.paperSoft, border: `1px solid ${C.line}`, borderRadius: 0, padding: 4, marginBottom: 20,
+              display: "flex", background: C.paperSoft, border: `1px solid ${C.line}`, borderRadius: CONTROL_RADIUS, padding: 4, marginBottom: 20,
             }}>
               {["login", "signup"].map((m) => (
                 <button
@@ -143,7 +135,7 @@ export default function LoginModal({ open, onClose }) {
                   type="button"
                   onClick={() => switchMode(m)}
                   style={{
-                    flex: 1, border: "none", borderRadius: 0, padding: "9px 0",
+                    flex: 1, border: "none", borderRadius: CONTROL_RADIUS, padding: "9px 0",
                     fontFamily: SANS, fontSize: 13.5, fontWeight: 700, cursor: "pointer",
                     background: mode === m ? C.paper : "transparent",
                     color: mode === m ? C.ink : C.muted,
@@ -169,7 +161,7 @@ export default function LoginModal({ open, onClose }) {
                   placeholder="you@example.com"
                   style={{
                     width: "100%", background: C.inputBg,
-                    border: `1px solid ${error ? C.rustRed : C.line}`, borderRadius: 0, padding: "12px 14px",
+                    border: `1px solid ${error ? C.rustRed : C.line}`, borderRadius: CONTROL_RADIUS, padding: "12px 14px",
                     fontSize: 15, color: C.ink, fontFamily: SANS,
                   }}
                 />
@@ -198,19 +190,19 @@ export default function LoginModal({ open, onClose }) {
                   placeholder="At least 6 characters"
                   style={{
                     width: "100%", background: C.inputBg,
-                    border: `1px solid ${error ? C.rustRed : C.line}`, borderRadius: 0, padding: "12px 14px",
+                    border: `1px solid ${error ? C.rustRed : C.line}`, borderRadius: CONTROL_RADIUS, padding: "12px 14px",
                     fontSize: 15, color: C.ink, fontFamily: SANS,
                   }}
                 />
               </div>
 
               {error && (
-                <div style={{ background: C.rustWash, color: C.rustRed, borderRadius: 0, padding: "10px 12px", fontSize: 13, marginBottom: 16 }}>
+                <div style={{ background: C.rustWash, color: C.rustRed, borderRadius: CONTROL_RADIUS, padding: "10px 12px", fontSize: 13, marginBottom: 16 }}>
                   {error}
                 </div>
               )}
               {info && (
-                <div style={{ background: C.sageWash, color: C.sage, borderRadius: 0, padding: "10px 12px", fontSize: 13, marginBottom: 16 }}>
+                <div style={{ background: C.sageWash, color: C.sage, borderRadius: CONTROL_RADIUS, padding: "10px 12px", fontSize: 13, marginBottom: 16 }}>
                   {info}
                 </div>
               )}
@@ -219,7 +211,7 @@ export default function LoginModal({ open, onClose }) {
                 type="submit"
                 disabled={busy}
                 style={{
-                  width: "100%", padding: "13px 0", borderRadius: 0, border: "none",
+                  width: "100%", padding: "13px 0", borderRadius: CONTROL_RADIUS, border: "none",
                   background: C.btnAccent, color: "#FFFFFF", fontFamily: SANS, fontWeight: 700, fontSize: 15,
                   cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1,
                   boxShadow: C.shadowCard,
