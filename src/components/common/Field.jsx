@@ -12,7 +12,7 @@ export default function Field({ label, children, stacked = false }) {
   const C = useTheme();
 
   const labelStyle = {
-    fontFamily: LABEL_FONT, fontSize: 12, fontWeight: 600, letterSpacing: "0.01em",
+    fontFamily: LABEL_FONT, fontSize: 10, fontWeight: 600, letterSpacing: "0.01em",
     color: C.muted, padding: "0 2px", marginBottom: 6,
   };
 
