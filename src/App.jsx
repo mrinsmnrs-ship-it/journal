@@ -195,6 +195,12 @@ function RJournal({ user }) {
       <div className="app-root" style={{ ...getPageBackground(C), color: C.ink, fontFamily: SANS }}>
         <style>{getAppStyles(C, SANS)}</style>
         <div className="app-shell">
+          {user && loaded && (
+            <div style={{ position: "relative", height: 0, zIndex: 30, flexShrink: 0 }}>
+              <LossStreakAlert trades={trades} />
+            </div>
+          )}
+
           <DesktopTopbar
             onSwitchAccount={() => loaded && setShowReset(true)}
             onLogout={handleLogout}
@@ -207,11 +213,6 @@ function RJournal({ user }) {
 
           <PerfMarquee stats={stats} />
 
-          {user && loaded && (
-            <div style={{ position: "relative", height: 0, zIndex: 30, flexShrink: 0 }}>
-              <LossStreakAlert trades={trades} />
-            </div>
-          )}
 
           {(tab === "journal" || tab === "dashboard") && (
             <PeriodFilterBar
