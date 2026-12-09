@@ -3,7 +3,7 @@
 // -----------------------------------------------------------------------------
 // Wrapper label + input generik. Dipakai di semua form (Log Trade, dll)
 // supaya jarak & style label konsisten di satu tempat.
-// Style "table row": tanpa border kotak, cuma garis bawah. Label rata kiri,
+// Style "table row": tanpa border kotak dan tanpa garis pembatas antar baris. Label rata kiri,
 // isian/hasil rata kanan. Pakai stacked=true untuk field yang butuh baris
 // sendiri (mis. Notes / textarea) — label tetap di atas, isian di bawahnya.
 // ============================================================================
@@ -13,13 +13,13 @@ export default function Field({ label, children, stacked = false }) {
   const C = useTheme();
 
   const labelStyle = {
-    fontFamily: LABEL_FONT, fontSize: 13, fontWeight: 600, letterSpacing: "0.01em",
+    fontFamily: LABEL_FONT, fontSize: 16, fontWeight: 600, letterSpacing: "0.01em",
     color: C.muted,
   };
 
   if (stacked) {
     return (
-      <div style={{ padding: "14px 0", borderBottom: `1px solid ${C.line}` }}>
+      <div style={{ padding: "14px 0" }}>
         <div style={{ ...labelStyle, marginBottom: 10 }}>{label}</div>
         {children}
       </div>
@@ -29,7 +29,7 @@ export default function Field({ label, children, stacked = false }) {
   return (
     <div style={{
       display: "flex", alignItems: "center", justifyContent: "space-between",
-      gap: 16, padding: "14px 0", borderBottom: `1px solid ${C.line}`,
+      gap: 12, padding: "14px 0",
     }}>
       <div style={{ ...labelStyle, flexShrink: 0 }}>{label}</div>
       <div style={{ flex: 1, minWidth: 0, display: "flex", justifyContent: "flex-end" }}>
