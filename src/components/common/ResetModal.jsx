@@ -1,11 +1,13 @@
 // Reset jurnal setelah pengguna memasukkan password login lagi.
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
+import { motion, AnimatePresence } from "motion/react";
 import { EmailAuthProvider, reauthenticateWithCredential, sendPasswordResetEmail } from "firebase/auth";
 import { auth } from "../../firebase";
 import { useTheme, SANS } from "../../theme/tokens.js";
+import { backdropMotion, cardMotion, backdropStyle, MODAL_SHADOW, MODAL_RADIUS, CONTROL_RADIUS } from "../../theme/modalMotion.js";
 
-export default function ResetModal({ email, onClose, onReset }) {
+export default function ResetModal({ open, email, onClose, onReset }) {
   const C = useTheme();
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -13,7 +15,23 @@ export default function ResetModal({ email, onClose, onReset }) {
   // readOnly sampai diklik, supaya browser tidak mengisi password tersimpan.
   const [locked, setLocked] = useState(true);
 
+  // Bersihkan isian setiap kali popup dibuka lagi (komponen tetap mounted
+  // supaya animasi keluar bisa jalan).
+  useEffect(() => {
+    if (open) { setPassword(""); setMessage(""); setBusy(false); setLocked(true); }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; document.removeEventListener("keydown", onKey); };
+  }, [open, onClose]);
+
   const btn = {
+    borderRadius: CONTROL_RADIUS,
     flex: 1, padding: "10px 0", border: `1px solid ${C.line}`, background: "transparent",
     color: C.ink, fontFamily: SANS, fontSize: 13, fontWeight: 600, cursor: "pointer",
   };
@@ -49,8 +67,11 @@ export default function ResetModal({ email, onClose, onReset }) {
   }
 
   return createPortal(
-    <div style={{ position: "fixed", inset: 0, zIndex: 65, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-      <div role="dialog" aria-modal="true" style={{ width: "100%", maxWidth: 320, background: C.paper, border: `1px solid ${C.line}`, padding: 20, color: C.ink, fontFamily: SANS }}>
+    <AnimatePresence>
+    {open && (
+    <motion.div key="reset-overlay" onClick={onClose} {...backdropMotion} style={backdropStyle(65, 20)}>
+      <motion.div role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} {...cardMotion}
+        style={{ width: "100%", maxWidth: 320, background: C.paper, border: `1px solid ${C.line}`, borderRadius: MODAL_RADIUS, boxShadow: MODAL_SHADOW, padding: 20, color: C.ink, fontFamily: SANS }}>
         <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 8 }}>Reset Journal</div>
         <div style={{ fontSize: 13, color: C.muted, lineHeight: 1.5, marginBottom: 14 }}>
           All trades and images will be permanently deleted. Enter your password to confirm.
@@ -71,7 +92,7 @@ export default function ResetModal({ email, onClose, onReset }) {
           readOnly={locked} onFocus={() => setLocked(false)} value={password}
           onChange={(e) => setPassword(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && confirm()}
-          style={{ width: "100%", boxSizing: "border-box", background: C.inputBg, border: `1px solid ${C.line}`, color: C.ink, fontFamily: SANS, fontSize: 16, padding: "12px 14px", marginBottom: 12, borderRadius: 0 }}
+          style={{ width: "100%", boxSizing: "border-box", background: C.inputBg, border: `1px solid ${C.line}`, color: C.ink, fontFamily: SANS, fontSize: 16, padding: "12px 14px", marginBottom: 12, borderRadius: CONTROL_RADIUS }}
         />
         {message && <div style={{ fontSize: 12, marginBottom: 12 }}>{message}</div>}
         <div style={{ display: "flex", gap: 8 }}>
@@ -80,8 +101,10 @@ export default function ResetModal({ email, onClose, onReset }) {
             {busy ? "Please wait..." : "Reset"}
           </button>
         </div>
-      </div>
-    </div>,
+      </motion.div>
+    </motion.div>
+    )}
+    </AnimatePresence>,
     document.getElementById("root") || document.body
   );
 }
