@@ -6,6 +6,9 @@ import { fmtR } from "../utils/format.js";
 import ImageLightbox from "./ImageLightbox.jsx";
 import SwipeRow from "./SwipeRow.jsx";
 
+// Warna kotak: sedikit lebih terang dari background halaman (#131313)
+const CARD_BG = "#1c1c1c";
+
 const SWIPE_ACTIONS = [
   { id: "delete", label: "Delete", icon: <Trash2 size={20} strokeWidth={2} /> },
 ];
@@ -21,7 +24,7 @@ export default function TradeCard({ t, onSwipeDelete }) {
 
   return (
     <div style={{
-      background: C.paperSoftLight, borderRadius: 16, overflow: "hidden",
+      background: CARD_BG, borderRadius: 16, overflow: "hidden",
     }}>
       {/* Header = baris yang bisa digeser. Saat expanded -> locked (tidak bisa geser, tap tetap untuk menutup) */}
       <SwipeRow
@@ -29,7 +32,7 @@ export default function TradeCard({ t, onSwipeDelete }) {
         actions={SWIPE_ACTIONS}
         height={80}
         radius={0}
-        rowColor={C.paperSoftLight}
+        rowColor={CARD_BG}
         textColor={C.ink}
         actionColor={C.popupDangerRed}
         locked={expanded}
