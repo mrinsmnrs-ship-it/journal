@@ -36,13 +36,15 @@ export default function LossStreakAlert({ trades }) {
   // Hanya trade bulan ini, diurutkan, supaya notif tetap ada walau profit turun lagi.
   const today = new Date(now);
   const month = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
-  let profit = 0;
+  let profit = 0, monthR = 0, monthN = 0;
   let targetHit = false;
   trades
     .filter((t) => t.date.startsWith(month))
     .sort((x, y) => x.date.localeCompare(y.date) || (x.createdAt || 0) - (y.createdAt || 0))
     .forEach((t) => {
       profit += (Number(t.riskPct) || 0) * t.rActual;
+      monthR += t.rActual;
+      monthN += 1;
       if (profit >= 10 - 1e-9) targetHit = true;
     });
   const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1);
@@ -62,7 +64,6 @@ export default function LossStreakAlert({ trades }) {
       if (winRun >= 2) dayWin2 = true;
     });
   const dayLeft = Math.max(0, Math.floor((new Date(today0.getFullYear(), today0.getMonth(), today0.getDate() + 1).getTime() - now) / 1000));
-  if (!left && !targetHit && !dayLoss2 && !dayWin2) return null;
 
   const pad = (n) => String(n).padStart(2, "0");
   const timer = (sec) => `${Math.floor(sec / 86400)}d ${pad(Math.floor(sec / 3600) % 24)}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`;
@@ -70,7 +71,14 @@ export default function LossStreakAlert({ trades }) {
   if (left > 0) items.push({ key: "streak", color: C.popupDangerRed, text: `${alert.count} losses in a row. Stop and review.`, time: timer(left) });
   if (dayLoss2) items.push({ key: "dayloss", color: "#D97706", text: "2 losses in a row today. Take a break.", time: timer(dayLeft) });
   if (dayWin2) items.push({ key: "daywin", color: C.btnAccent, text: "2 wins in a row today. Consider stopping.", time: timer(dayLeft) });
-  if (targetHit) items.push({ key: "target", color: C.btnAccent, text: "10% monthly profit reached. Consider stopping.", time: timer(monthLeft) });
+  if (targetHit) items.push({ key: "target", color: C.btnAccent, text: "10% monthly profit. Consider stopping.", time: timer(monthLeft) });
+  // Selalu aktif, tanpa timer, jadi daftar notif tidak pernah kosong.
+  const sign = profit > 0 ? "+" : "";
+  items.push({
+    key: "month", color: "#44474D",
+    text: `This month: ${sign}${profit.toFixed(2)}%`,
+    time: `${monthN} trade${monthN === 1 ? "" : "s"} · ${monthR > 0 ? "+" : ""}${monthR.toFixed(2)}R`,
+  });
   const index = slot % items.length;
   const item = items[index];
 
@@ -100,7 +108,7 @@ export default function LossStreakAlert({ trades }) {
             fontFamily: SANS, fontSize: 11, lineHeight: 1.4,
           }}
         >
-          <div style={{ fontWeight: 700 }}>{item.text}</div>
+          <div style={{ fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis" }}>{item.text}</div>
           <div style={{ fontVariantNumeric: "tabular-nums" }}>
             {item.time}{items.length > 1 ? `  ·  ${index + 1}/${items.length}` : ""}
           </div>
