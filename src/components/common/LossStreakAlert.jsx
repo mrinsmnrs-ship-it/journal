@@ -1,5 +1,7 @@
 // Notif kecil dari atas header, tidak bisa ditutup.
 // Merah: 5 loss beruntun, berlaku 7 hari dari loss terakhir.
+// Oranye: 2 loss beruntun di jurnal hari ini, sampai ganti hari.
+// Biru: 2 win beruntun di jurnal hari ini, sampai ganti hari.
 // Biru: profit bulan berjalan (risk % x R) pernah mencapai 10%, sampai tanggal 1 bulan depan.
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
@@ -39,7 +41,22 @@ export default function LossStreakAlert({ trades }) {
     });
   const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1);
   const monthLeft = Math.max(0, Math.floor((nextMonth.getTime() - now) / 1000));
-  if (!left && !targetHit) return null;
+  // Hanya trade yang tanggal jurnalnya hari ini; jurnal telat sehari tidak memicu.
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const today0 = new Date(now);
+  const todayStr = `${today0.getFullYear()}-${pad2(today0.getMonth() + 1)}-${pad2(today0.getDate())}`;
+  let lossRun = 0, winRun = 0, dayLoss2 = false, dayWin2 = false;
+  trades
+    .filter((t) => t.date === todayStr)
+    .sort((x, y) => (x.createdAt || 0) - (y.createdAt || 0))
+    .forEach((t) => {
+      if (t.rActual < 0) { lossRun += 1; winRun = 0; }
+      else if (t.rActual > 0) { winRun += 1; lossRun = 0; }
+      if (lossRun >= 2) dayLoss2 = true;
+      if (winRun >= 2) dayWin2 = true;
+    });
+  const dayLeft = Math.max(0, Math.floor((new Date(today0.getFullYear(), today0.getMonth(), today0.getDate() + 1).getTime() - now) / 1000));
+  if (!left && !targetHit && !dayLoss2 && !dayWin2) return null;
 
   const pad = (n) => String(n).padStart(2, "0");
   const timer = (sec) => `${Math.floor(sec / 86400)}d ${pad(Math.floor(sec / 3600) % 24)}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`;
@@ -62,6 +79,18 @@ export default function LossStreakAlert({ trades }) {
         <div style={{ ...box, background: C.popupDangerRed }}>
           <div style={{ fontWeight: 700 }}>{alert.count} losses in a row. Stop and review.</div>
           <div style={{ fontVariantNumeric: "tabular-nums" }}>{timer(left)}</div>
+        </div>
+      )}
+      {dayLoss2 && (
+        <div style={{ ...box, background: "#D97706" }}>
+          <div style={{ fontWeight: 700 }}>2 losses in a row today. Take a break.</div>
+          <div style={{ fontVariantNumeric: "tabular-nums" }}>{timer(dayLeft)}</div>
+        </div>
+      )}
+      {dayWin2 && (
+        <div style={{ ...box, background: C.btnAccent }}>
+          <div style={{ fontWeight: 700 }}>2 wins in a row today. Consider stopping.</div>
+          <div style={{ fontVariantNumeric: "tabular-nums" }}>{timer(dayLeft)}</div>
         </div>
       )}
       {targetHit && (
