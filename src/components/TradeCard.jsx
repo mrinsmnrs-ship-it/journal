@@ -1,6 +1,6 @@
 // src/components/TradeCard.jsx
 import React, { useState } from "react";
-import { ChevronDown, Trash2, X } from "lucide-react";
+import { Trash2, X } from "lucide-react";
 import { SANS, useTheme } from "../theme/tokens.js";
 import { fmtR } from "../utils/format.js";
 import ImageLightbox from "./ImageLightbox.jsx";
@@ -10,7 +10,7 @@ const SWIPE_ACTIONS = [
   { id: "delete", label: "Delete", icon: <Trash2 size={20} strokeWidth={2} /> },
 ];
 
-export default function TradeCard({ t, onDelete, onSwipeDelete }) {
+export default function TradeCard({ t, onSwipeDelete }) {
   const C = useTheme();
   const [expanded, setExpanded] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState(null);
@@ -21,8 +21,7 @@ export default function TradeCard({ t, onDelete, onSwipeDelete }) {
 
   return (
     <div style={{
-      background: C.paperSoftLight, borderBottom: `1px solid ${C.line}`,
-      borderRadius: 0, overflow: "hidden",
+      background: C.paperSoftLight, borderRadius: 16, overflow: "hidden",
     }}>
       {/* Header = baris yang bisa digeser. Saat expanded -> locked (tidak bisa geser, tap tetap untuk menutup) */}
       <SwipeRow
@@ -67,11 +66,6 @@ export default function TradeCard({ t, onDelete, onSwipeDelete }) {
             <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 17, color: win ? C.ink : C.faint }}>
               {fmtR(t.rActual)}
             </div>
-            {hasDetails && (
-              <span style={{ display: "flex", color: C.faint, transition: "transform 0.3s ease", transform: expanded ? "rotate(180deg)" : "rotate(0deg)" }}>
-                <ChevronDown size={16} />
-              </span>
-            )}
           </div>
         </div>
       </SwipeRow>
@@ -127,10 +121,6 @@ export default function TradeCard({ t, onDelete, onSwipeDelete }) {
                 ))}
               </div>
             )}
-            <button onClick={(e) => { e.stopPropagation(); onDelete(); }} style={{
-              marginTop: 15, background: "transparent", border: "none", color: C.faint, fontSize: 10, fontFamily: SANS,
-              display: "flex", alignItems: "center", gap: 6, cursor: "pointer", padding: 0,
-            }}><Trash2 size={11} /> Delete</button>
           </div>
         </div>
       </div>
