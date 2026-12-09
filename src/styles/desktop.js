@@ -7,7 +7,7 @@ export function getDesktopStyles(C, SANS) {
     .app-shell { display: flex; flex-direction: column; }
     .period-filter-header { flex-shrink: 0; padding: 14px 16px 12px; }
 
-    @media (min-width: 821px) and (min-height: 600px) {
+    @media (min-width: 821px) and (min-height: 360px) {
       html, body {
         height: 100%;
         background: #0a0a0a !important;
