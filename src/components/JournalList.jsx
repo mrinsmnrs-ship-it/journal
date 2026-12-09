@@ -1,17 +1,12 @@
 // src/components/JournalList.jsx
-import React, { useState, useMemo, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { backdropMotion, cardMotion, backdropStyle, MODAL_SHADOW, MODAL_RADIUS, CONTROL_RADIUS } from "../theme/modalMotion.js";
+import React, { useMemo } from "react";
 import { Plus } from "lucide-react";
-import { SERIF, SANS, useTheme } from "../theme/tokens.js";
-import { fmtR } from "../utils/format.js";
+import { SANS, useTheme } from "../theme/tokens.js";
 import { parseISO, startOfWeek, startOfMonth, startOfYear } from "../utils/date.js";
 import TradeCard from "./TradeCard.jsx";
 
 export default function JournalList({ trades, onDelete, onGoLog, period, customRange }) {
   const C = useTheme();
-  const [confirmId, setConfirmId] = useState(null);
-  const confirmTrade = trades.find((t) => t.id === confirmId) || null;
 
   const filteredTrades = useMemo(() => {
     if (period === "all") return trades;
@@ -26,16 +21,6 @@ export default function JournalList({ trades, onDelete, onGoLog, period, customR
     }
     return trades;
   }, [trades, period, customRange]);
-
-  // Kunci scroll di belakang popup delete selama dia terbuka — sama seperti
-  // popup kalender. Keluarnya cuma lewat "No" / "Yes, Delete" atau klik di
-  // luar kartu (overlay).
-  useEffect(() => {
-    if (!confirmTrade) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = prevOverflow; };
-  }, [confirmTrade]);
 
   if (trades.length === 0) {
     return (
@@ -57,53 +42,10 @@ export default function JournalList({ trades, onDelete, onGoLog, period, customR
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 14, width: "100%", maxWidth: "100%" }}>
           {filteredTrades.map((t) => (
-            <TradeCard key={t.id} t={t} onDelete={() => setConfirmId(t.id)} onSwipeDelete={() => onDelete(t.id)} />
+            <TradeCard key={t.id} t={t} onSwipeDelete={() => onDelete(t.id)} />
           ))}
         </div>
       )}
-      <AnimatePresence>
-        {confirmTrade && (
-          <motion.div
-            key="delete-confirm-overlay"
-            onClick={() => setConfirmId(null)}
-            {...backdropMotion}
-            style={{
-              ...backdropStyle(39, 16),
-            }}
-          >
-            <motion.div
-              onClick={(e) => e.stopPropagation()}
-              {...cardMotion}
-              style={{
-                width: "min(360px, calc(100vw - 48px))",
-                background: C.paper, border: `1px solid ${C.line}`, borderRadius: MODAL_RADIUS, padding: 24,
-                boxShadow: MODAL_SHADOW,
-              }}
-            >
-              <div style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 19, marginBottom: 9, letterSpacing: "-0.01em", color: C.ink }}>Delete this trade?</div>
-              <div style={{ fontSize: 15, color: C.inkSoft, lineHeight: 1.5, marginBottom: 22 }}>
-                {confirmTrade.symbol} &middot; {confirmTrade.date} &middot; {fmtR(confirmTrade.rActual)} will be permanently removed.
-              </div>
-              <div style={{ display: "flex", gap: 10 }}>
-                <button
-                  onClick={() => setConfirmId(null)}
-                  style={{
-                    flex: 1, padding: "12px 0", borderRadius: CONTROL_RADIUS, border: `1px solid ${C.line}`,
-                    background: C.paperSoft, color: C.ink, fontWeight: 700, fontSize: 15.5, cursor: "pointer",
-                  }}
-                >No</button>
-                <button
-                  onClick={() => { onDelete(confirmTrade.id); setConfirmId(null); }}
-                  style={{
-                    flex: 1, padding: "12px 0", borderRadius: CONTROL_RADIUS, border: "none",
-                    background: C.popupDangerRed, color: "#FFFFFF", fontWeight: 700, fontSize: 15.5, cursor: "pointer",
-                  }}
-                >Yes, Delete</button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
