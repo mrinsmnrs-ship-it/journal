@@ -4,52 +4,78 @@ import { ChevronDown, Trash2, X } from "lucide-react";
 import { SANS, useTheme } from "../theme/tokens.js";
 import { fmtR } from "../utils/format.js";
 import ImageLightbox from "./ImageLightbox.jsx";
+import SwipeRow from "./SwipeRow.jsx";
 
-export default function TradeCard({ t, onDelete }) {
+const SWIPE_ACTIONS = [
+  { id: "delete", label: "Delete", icon: <Trash2 size={20} strokeWidth={2} /> },
+];
+
+export default function TradeCard({ t, onDelete, onSwipeDelete }) {
   const C = useTheme();
   const [expanded, setExpanded] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState(null);
   const win = t.rActual > 0;
   const hasDetails = t.reason || t.direction || t.rules || t.emotion || t.notes || (t.images && t.images.length > 0);
 
+  const toggle = () => { if (hasDetails) setExpanded((e) => !e); };
+
   return (
     <div style={{
       background: C.paperSoftLight, borderBottom: `1px solid ${C.line}`,
       borderRadius: 0, overflow: "hidden",
     }}>
-      <button
-        type="button"
-        className="no-press"
-        onClick={() => hasDetails && setExpanded((e) => !e)}
-        style={{
-          width: "100%", background: "transparent", border: "none", padding: "20px 22px",
-          display: "flex", justifyContent: "space-between", alignItems: "flex-start",
-          cursor: hasDetails ? "pointer" : "default", textAlign: "left", color: C.ink,
-        }}
+      {/* Header = baris yang bisa digeser. Saat expanded -> locked (tidak bisa geser, tap tetap untuk menutup) */}
+      <SwipeRow
+        className="swipe-row--flush"
+        actions={SWIPE_ACTIONS}
+        height={80}
+        radius={0}
+        rowColor={C.paperSoftLight}
+        textColor={C.ink}
+        actionColor={C.popupDangerRed}
+        locked={expanded}
+        onTap={toggle}
+        onCommit={() => onSwipeDelete && onSwipeDelete()}
+        label={`Trade ${t.symbol} ${t.date}`}
       >
-        <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontWeight: 700, fontSize: 19, fontFamily: SANS }}>{t.symbol}</span>
-            {t.rules === "No" && (
-              <span style={{
-                display: "inline-flex", alignItems: "center", gap: 3, border: `1px solid ${C.ink}`,
-                color: C.ink, fontFamily: SANS, fontSize: 10, fontWeight: 600, padding: "2px 5px",
-              }}><X size={10} /> Off rules</span>
+        <div
+          role="button"
+          tabIndex={hasDetails ? 0 : -1}
+          aria-expanded={hasDetails ? expanded : undefined}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+          }}
+          style={{
+            width: "100%", height: "100%", boxSizing: "border-box", padding: "0 22px",
+            display: "flex", justifyContent: "space-between", alignItems: "center",
+            cursor: hasDetails ? "pointer" : "default", textAlign: "left", color: C.ink, outline: "none",
+          }}
+        >
+          <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{ fontWeight: 700, fontSize: 19, fontFamily: SANS }}>{t.symbol}</span>
+              {t.rules === "No" && (
+                <span style={{
+                  display: "inline-flex", alignItems: "center", gap: 3, border: `1px solid ${C.ink}`,
+                  color: C.ink, fontFamily: SANS, fontSize: 10, fontWeight: 600, padding: "2px 5px",
+                }}><X size={10} /> Off rules</span>
+              )}
+            </div>
+            <div style={{ fontFamily: SANS, fontSize: 10, color: C.faint }}>{t.date}</div>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 17, color: win ? C.ink : C.faint }}>
+              {fmtR(t.rActual)}
+            </div>
+            {hasDetails && (
+              <span style={{ display: "flex", color: C.faint, transition: "transform 0.3s ease", transform: expanded ? "rotate(180deg)" : "rotate(0deg)" }}>
+                <ChevronDown size={16} />
+              </span>
             )}
           </div>
-          <div style={{ fontFamily: SANS, fontSize: 10, color: C.faint }}>{t.date}</div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 17, color: win ? C.ink : C.faint }}>
-            {fmtR(t.rActual)}
-          </div>
-          {hasDetails && (
-            <span style={{ display: "flex", color: C.faint, transition: "transform 0.3s ease", transform: expanded ? "rotate(180deg)" : "rotate(0deg)" }}>
-              <ChevronDown size={16} />
-            </span>
-          )}
-        </div>
-      </button>
+      </SwipeRow>
+
       <div style={{
         display: "grid", gridTemplateRows: expanded ? "1fr" : "0fr",
         transition: "grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1)",
@@ -111,4 +137,4 @@ export default function TradeCard({ t, onDelete }) {
       <ImageLightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />
     </div>
   );
-                                       }
+}
