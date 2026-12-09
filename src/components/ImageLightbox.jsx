@@ -5,6 +5,7 @@
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
+import { backdropMotion, cardMotion, backdropStyle, MODAL_SHADOW, MODAL_RADIUS, CONTROL_RADIUS } from "../theme/modalMotion.js";
 import { useTheme } from "../theme/tokens.js";
 
 export default function ImageLightbox({ src, onClose }) {
@@ -21,29 +22,20 @@ export default function ImageLightbox({ src, onClose }) {
       {src && (
         <motion.div
           onClick={onClose}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          {...backdropMotion}
           style={{
-            position: "fixed", inset: 0, zIndex: 49,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            padding: 20, boxSizing: "border-box",
-            background: "rgba(0,0,0,0.7)",
+            ...backdropStyle(49, 20),
           }}
         >
           <motion.div
             onClick={(e) => e.stopPropagation()}
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.94 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            {...cardMotion}
             style={{ position: "relative", maxWidth: "100%", maxHeight: "100%" }}
           >
             <img src={src} alt="" style={{
               display: "block", maxWidth: "90vw", maxHeight: "85vh",
               width: "auto", height: "auto", border: `1px solid ${C.line}`,
-              boxShadow: C.shadowModal, objectFit: "contain",
+              boxShadow: MODAL_SHADOW, objectFit: "contain", borderRadius: MODAL_RADIUS,
             }} />
           </motion.div>
         </motion.div>
