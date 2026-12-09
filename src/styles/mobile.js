@@ -39,8 +39,9 @@ export function getMobileStyles(C) {
       .bottom-nav {
         display: flex; position: relative; flex-shrink: 0;
         background: ${C.bg}; border-top: 1px solid ${C.line};
-        justify-content: space-around; padding: 10px 0 14px;
+        justify-content: center; padding: 10px 16px 8px;
       }
+      .bottom-nav .rubber-segment { display: grid; width: 100%; }
       .app-footer-mobile {
         display: block; text-align: center; font-size: 11px; color: ${C.faint};
         opacity: 0.7; margin-top: 32px; padding-bottom: 8px;
