@@ -14,13 +14,13 @@ export default function Footer() {
       className="app-footer"
       style={{
         textAlign: "center",
-        fontSize: 11.5,
+        fontSize: 10,
         color: C.faint,
-        opacity: 0.7,
+        opacity: 0.6,
         fontFamily: SANS,
-        marginTop: 40,
-        padding: "16px 0 4px",
-        borderTop: `1px solid ${C.line}`,
+        flexShrink: 0,
+        marginTop: -6,
+        padding: "0 0 calc(8px + env(safe-area-inset-bottom, 0px))",
       }}
     >
       <span>&copy; {year} SSSS. All rights reserved.</span>
