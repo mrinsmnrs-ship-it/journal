@@ -9,6 +9,7 @@
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
+import { backdropMotion, cardMotion, backdropStyle, MODAL_SHADOW, MODAL_RADIUS, CONTROL_RADIUS } from "../../theme/modalMotion.js";
 import { useTheme, SANS } from "../../theme/tokens.js";
 
 export default function ConfirmModal({
@@ -37,15 +38,9 @@ export default function ConfirmModal({
       {open && (
         <motion.div
           onClick={onClose}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          {...backdropMotion}
           style={{
-            position: "fixed", inset: 0, zIndex: 70,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            padding: 20, boxSizing: "border-box",
-            background: "rgba(0,0,0,0.6)",
+            ...backdropStyle(70, 20),
           }}
         >
           <motion.div
@@ -53,14 +48,11 @@ export default function ConfirmModal({
             aria-modal="true"
             aria-label={title}
             onClick={(e) => e.stopPropagation()}
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.94 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            {...cardMotion}
             style={{
               position: "relative", width: "100%", maxWidth: 320,
               background: C.paper, border: `1px solid ${C.line}`,
-              boxShadow: C.shadowModal, borderRadius: 0,
+              boxShadow: MODAL_SHADOW, borderRadius: MODAL_RADIUS,
               padding: 24, fontFamily: SANS, color: C.ink,
               boxSizing: "border-box",
             }}
@@ -78,7 +70,7 @@ export default function ConfirmModal({
                 type="button"
                 onClick={onClose}
                 style={{
-                  flex: 1, padding: "10px 0", borderRadius: 0,
+                  flex: 1, padding: "10px 0", borderRadius: CONTROL_RADIUS,
                   border: `1px solid ${C.line}`, background: "transparent",
                   color: C.ink, fontFamily: SANS, fontSize: 14, fontWeight: 600,
                   cursor: "pointer",
@@ -90,7 +82,7 @@ export default function ConfirmModal({
                 type="button"
                 onClick={() => { onClose(); onConfirm(); }}
                 style={{
-                  flex: 1, padding: "10px 0", borderRadius: 0,
+                  flex: 1, padding: "10px 0", borderRadius: CONTROL_RADIUS,
                   border: "none", background: C.popupDangerRed,
                   color: "#ffffff", fontFamily: SANS, fontSize: 14, fontWeight: 700,
                   cursor: "pointer",
