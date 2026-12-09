@@ -1,6 +1,7 @@
 // src/components/JournalList.jsx
 import React, { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { backdropMotion, cardMotion, backdropStyle, MODAL_SHADOW, MODAL_RADIUS, CONTROL_RADIUS } from "../theme/modalMotion.js";
 import { Plus } from "lucide-react";
 import { SERIF, SANS, useTheme } from "../theme/tokens.js";
 import { fmtR } from "../utils/format.js";
@@ -65,27 +66,18 @@ export default function JournalList({ trades, onDelete, onGoLog, period, customR
           <motion.div
             key="delete-confirm-overlay"
             onClick={() => setConfirmId(null)}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
+            {...backdropMotion}
             style={{
-              position: "fixed", inset: 0, zIndex: 39,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              padding: 16, boxSizing: "border-box",
-              background: "rgba(0,0,0,0.35)",
+              ...backdropStyle(39, 16),
             }}
           >
             <motion.div
               onClick={(e) => e.stopPropagation()}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
+              {...cardMotion}
               style={{
                 width: "min(360px, calc(100vw - 48px))",
-                background: C.paper, border: `1px solid ${C.line}`, borderRadius: 0, padding: 24,
-                boxShadow: C.shadowModal,
+                background: C.paper, border: `1px solid ${C.line}`, borderRadius: MODAL_RADIUS, padding: 24,
+                boxShadow: MODAL_SHADOW,
               }}
             >
               <div style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 19, marginBottom: 9, letterSpacing: "-0.01em", color: C.ink }}>Delete this trade?</div>
@@ -96,14 +88,14 @@ export default function JournalList({ trades, onDelete, onGoLog, period, customR
                 <button
                   onClick={() => setConfirmId(null)}
                   style={{
-                    flex: 1, padding: "12px 0", borderRadius: 0, border: `1px solid ${C.line}`,
+                    flex: 1, padding: "12px 0", borderRadius: CONTROL_RADIUS, border: `1px solid ${C.line}`,
                     background: C.paperSoft, color: C.ink, fontWeight: 700, fontSize: 15.5, cursor: "pointer",
                   }}
                 >No</button>
                 <button
                   onClick={() => { onDelete(confirmTrade.id); setConfirmId(null); }}
                   style={{
-                    flex: 1, padding: "12px 0", borderRadius: 0, border: "none",
+                    flex: 1, padding: "12px 0", borderRadius: CONTROL_RADIUS, border: "none",
                     background: C.popupDangerRed, color: "#FFFFFF", fontWeight: 700, fontSize: 15.5, cursor: "pointer",
                   }}
                 >Yes, Delete</button>
