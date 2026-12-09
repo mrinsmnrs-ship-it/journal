@@ -7,34 +7,28 @@
 // Ubah angka di sini -> semua popup ikut berubah.
 // ============================================================================
 
-// Kurva "ease-out expo" lembut: cepat di awal, mendarat pelan.
-export const EASE_OUT = [0.16, 1, 0.3, 1];
-// Kurva keluar: mulai pelan lalu cepat, supaya popup menutup terasa ringan.
+// Kurva ease-out tegas: cepat di awal, mendarat halus (terasa "snappy").
+export const EASE_OUT = [0.2, 0.8, 0.2, 1];
+// Kurva keluar: ringan dan cepat.
 export const EASE_IN = [0.4, 0, 1, 1];
 
-export const BACKDROP_BG = "rgba(0,0,0,0.5)";
+export const BACKDROP_BG = "rgba(0,0,0,0.45)";
 export const BLUR_PX = 8;
 
-const blur = (px) => `blur(${px}px)`;
-
-// Props motion untuk lapisan latar (overlay). Sebar dengan {...backdropMotion}.
+// Props motion untuk lapisan latar. Blur dibuat TETAP (di backdropStyle) dan
+// yang dianimasikan hanya opacity-nya -> jalan di GPU, jauh lebih mulus
+// daripada menganimasikan nilai blur lewat JS.
 export const backdropMotion = {
-  initial: { opacity: 0, backdropFilter: blur(0), WebkitBackdropFilter: blur(0) },
-  animate: {
-    opacity: 1, backdropFilter: blur(BLUR_PX), WebkitBackdropFilter: blur(BLUR_PX),
-    transition: { duration: 0.28, ease: EASE_OUT },
-  },
-  exit: {
-    opacity: 0, backdropFilter: blur(0), WebkitBackdropFilter: blur(0),
-    transition: { duration: 0.18, ease: EASE_IN },
-  },
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: 0.2, ease: "easeOut" } },
+  exit: { opacity: 0, transition: { duration: 0.12, ease: "easeIn" } },
 };
 
-// Props motion untuk kartu popup. Sebar dengan {...cardMotion}.
+// Props motion untuk kartu popup: hanya opacity + transform (GPU).
 export const cardMotion = {
-  initial: { opacity: 0, y: 14, scale: 0.97 },
-  animate: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.34, ease: EASE_OUT } },
-  exit: { opacity: 0, y: 6, scale: 0.985, transition: { duration: 0.16, ease: EASE_IN } },
+  initial: { opacity: 0, y: 8, scale: 0.98 },
+  animate: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.22, ease: EASE_OUT } },
+  exit: { opacity: 0, y: 4, scale: 0.99, transition: { duration: 0.12, ease: EASE_IN } },
 };
 
 // Gaya overlay penuh layar; z = zIndex, pad = jarak tepi layar.
@@ -43,6 +37,9 @@ export const backdropStyle = (z, pad = 20) => ({
   display: "flex", alignItems: "center", justifyContent: "center",
   padding: pad, boxSizing: "border-box",
   background: BACKDROP_BG,
+  backdropFilter: `blur(${BLUR_PX}px)`,
+  WebkitBackdropFilter: `blur(${BLUR_PX}px)`,
+  willChange: "opacity",
 });
 
 export const MODAL_RADIUS = 12;   // sudut kartu popup
