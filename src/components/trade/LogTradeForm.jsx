@@ -96,6 +96,8 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
           )}
         </div>
       )}
+      {/* Grid 2 kolom: Date|Symbol, Direction|Rules, Risk|R-Multiple */}
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: "18px 10px", marginTop: 18 }}>
       <Field label="Date">
         {/* Bulan terkunci (bulan ini), cuma angka tanggal yang digeser */}
         <span className="ctl-wrap" style={{ color: C.inputText, fontFamily: SANS }}>
@@ -136,7 +138,6 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
           />
         </div>
       </Field>
-      <RiskRPanel form={form} updateForm={updateForm} />
       <Field label="Followed Rules?">
         <div className="ctl-wrap">
           <RubberSegment
@@ -148,6 +149,8 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
           />
         </div>
       </Field>
+      <RiskRPanel form={form} updateForm={updateForm} />
+      </div>
       <Field label="Notes" stacked>
         <textarea
           placeholder="Additional notes..."
@@ -156,7 +159,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
           rows={3}
           style={{
             width: "100%", boxSizing: "border-box", background: "transparent",
-            border: "none", borderRadius: 0, padding: 0,
+            border: "none", borderRadius: 0, padding: "0 2px",
             color: C.inputText, fontFamily: SANS, fontSize: 15, outline: "none",
             boxShadow: "none", resize: "none",
           }}
