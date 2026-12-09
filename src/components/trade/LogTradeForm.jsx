@@ -1,22 +1,57 @@
 // src/components/trade/LogTradeForm.jsx
 import React, { useEffect, useRef } from "react";
-import { Plus, X, Check, Lock } from "lucide-react";
+import { Plus, X, Lock } from "lucide-react";
 import { useTheme, SANS } from "../../theme/tokens.js";
 import Field from "../common/Field.jsx";
-import DateField from "../DateField.jsx";
-import TagSelect from "../TagSelect.jsx";
 import RubberSegment from "../RubberSegment.jsx";
+import ScrubField from "../ScrubField.jsx";
+import { todayISO } from "../../utils/date.js";
 import RiskRPanel from "./RiskRPanel.jsx";
 
-export default function LogTradeForm({ account, form, updateForm, toggleEmotion, handleSave, canSave, symbolOptions, onAddSymbolOption, onDeleteSymbolOption, onAddImages, onRemoveImage, imageUploading, isLoggedIn = true, onRequestLogin }) {
+const SYMBOLS = ["NASDAQ", "S&P"];
+const RULES = ["Yes", "No"];
+const SEG_ITEMS = (list) => list.map((v) => ({ value: v, label: v }));
+
+// Hari terakhir form di-set otomatis ke hari ini (supaya tiap buka di hari baru,
+// tanggalnya langsung hari itu, tapi pindah tab di hari yang sama tidak mereset).
+let lastAutoDate = null;
+
+// "2026-12-10" -> { y: 2026, m: 12, d: 10, days: 31, monthLabel: "Dec 2026" }
+function parseDate(iso) {
+  const [y, m, d] = (iso || todayISO()).split("-").map(Number);
+  const days = new Date(y, m, 0).getDate();
+  const monthLabel = new Date(y, m - 1, 1).toLocaleString("en-US", { month: "short" }) + " " + y;
+  return { y, m, d, days, monthLabel };
+}
+
+export default function LogTradeForm({ account, form, updateForm, toggleEmotion, handleSave, canSave, onAddImages, onRemoveImage, imageUploading, isLoggedIn = true, onRequestLogin }) {
   const C = useTheme();
   const fileInputRef = useRef(null);
 
-  // Segmented control selalu punya 1 pilihan aktif, jadi kalau direction masih
-  // kosong (form baru / habis save) otomatis diisi "Long".
+  // Tanggal otomatis hari ini setiap hari baru / saat app dibuka.
   useEffect(() => {
-    if (isLoggedIn && !form.direction) updateForm("direction", "Long");
-  }, [isLoggedIn, form.direction]); // eslint-disable-line react-hooks/exhaustive-deps
+    const today = todayISO();
+    if (lastAutoDate !== today) {
+      lastAutoDate = today;
+      updateForm("date", today);
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Segmented control selalu punya 1 pilihan aktif, jadi kalau masih kosong
+  // (form baru / habis save) otomatis diisi pilihan pertama / default.
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    if (!form.direction) updateForm("direction", "Long");
+    if (!SYMBOLS.includes(form.symbol)) updateForm("symbol", SYMBOLS[0]);
+    if (!RULES.includes(form.rules)) updateForm("rules", "Yes");
+  }, [isLoggedIn, form.direction, form.symbol, form.rules]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const dt = parseDate(form.date);
+  const pad = (n) => String(n).padStart(2, "0");
+  const segStyle = {
+    equalSlots: false, size: "md", trackColor: "#1c1c1c",
+    thumbColor: C.ink, textColor: C.ink, activeTextColor: C.bg,
+  };
 
   if (!isLoggedIn) {
     return (
@@ -61,54 +96,50 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
         </div>
       )}
       <Field label="Date">
-        <DateField value={form.date} onChange={(d) => updateForm("date", d)} />
+        {/* Bulan terkunci (bulan ini), cuma angka tanggal yang digeser */}
+        <span style={{ display: "flex", color: C.inputText, fontFamily: SANS }}>
+          <ScrubField
+            label={dt.monthLabel}
+            suffix=""
+            value={dt.d}
+            min={1}
+            max={dt.days}
+            step={1}
+            fineMultiplier={1}
+            sensitivity={8}
+            accent={C.ink}
+            chipColor="#1c1c1c"
+            onChange={(v) => updateForm("date", `${dt.y}-${pad(dt.m)}-${pad(Math.round(v))}`)}
+          />
+        </span>
       </Field>
       <Field label="Symbol">
-        <TagSelect
-          value={form.symbol}
+        <RubberSegment
+          items={SEG_ITEMS(SYMBOLS)}
+          value={SYMBOLS.includes(form.symbol) ? form.symbol : SYMBOLS[0]}
           onChange={(v) => updateForm("symbol", v)}
-          options={symbolOptions}
-          onAddOption={onAddSymbolOption}
-          onDeleteOption={onDeleteSymbolOption}
-          placeholder="EURUSD, XAUUSD, ..."
-          uppercase
+          aria-label="Symbol"
+          {...segStyle}
         />
       </Field>
       <Field label="Direction">
         <RubberSegment
-          items={[
-            { value: "Long", label: "Long" },
-            { value: "Short", label: "Short" },
-          ]}
+          items={SEG_ITEMS(["Long", "Short"])}
           value={form.direction || "Long"}
           onChange={(v) => updateForm("direction", v)}
-          equalSlots={false}
-          size="md"
-          trackColor="#1c1c1c"
-          thumbColor={C.ink}
-          textColor={C.ink}
-          activeTextColor={C.bg}
           aria-label="Direction"
+          {...segStyle}
         />
       </Field>
       <RiskRPanel form={form} updateForm={updateForm} />
       <Field label="Followed Rules?">
-        <div style={{ display: "flex", gap: 8 }}>
-          {[["Yes", Check], ["No", X]].map(([value, Icon]) => {
-            const on = form.rules === value;
-            return (
-              <button
-                key={value} type="button" aria-label={value} aria-pressed={on}
-                onClick={() => updateForm("rules", on ? "" : value)}
-                style={{
-                  width: 38, height: 32, display: "flex", alignItems: "center", justifyContent: "center",
-                  border: `1px solid ${on ? C.ink : C.line}`, background: on ? C.ink : "transparent",
-                  color: on ? C.bg : C.faint, cursor: "pointer", padding: 0,
-                }}
-              ><Icon size={16} /></button>
-            );
-          })}
-        </div>
+        <RubberSegment
+          items={SEG_ITEMS(RULES)}
+          value={RULES.includes(form.rules) ? form.rules : "Yes"}
+          onChange={(v) => updateForm("rules", v)}
+          aria-label="Followed Rules?"
+          {...segStyle}
+        />
       </Field>
       <Field label="Notes" stacked>
         <textarea
