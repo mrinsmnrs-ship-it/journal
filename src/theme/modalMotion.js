@@ -25,23 +25,36 @@ export const backdropMotion = {
 };
 
 // Props motion untuk kartu popup.
-// PENTING: transform dianimasikan sebagai SATU string (bukan y/scale terpisah)
-// supaya jalan lewat Web Animations API di GPU/compositor -> tidak tersendat
-// walau main thread sedang sibuk (render React, Firebase, dll).
-// Kurva masuk punya overshoot sangat kecil (y2 > 1) -> terasa seperti spring.
-export const EASE_SPRING = [0.22, 1.25, 0.36, 1];
+// Transform dianimasikan sebagai SATU string lewat keyframe -> jalan di GPU
+// (Web Animations API), tidak tersendat walau main thread sibuk.
+//
+// BOUNCE = kekuatan pantulan. 0 = tanpa pantulan, 1 = halus (default),
+// 1.5 = jelas terlihat, 2+ = berlebihan/norak.
+export const BOUNCE = 1;
+
+const B = BOUNCE;
 export const cardMotion = {
-  initial: { opacity: 0, transform: "translateY(10px) scale(0.97)" },
+  initial: { opacity: 0, transform: "translateY(16px) scale(0.94)" },
   animate: {
-    opacity: 1, transform: "translateY(0px) scale(1)",
+    opacity: 1,
+    transform: [
+      "translateY(16px) scale(0.94)",                                   // mulai
+      `translateY(${-3 * B}px) scale(${1 + 0.016 * B})`,                // melewati target
+      `translateY(${1 * B}px) scale(${1 - 0.004 * B})`,                 // memantul balik
+      "translateY(0px) scale(1)",                                       // mendarat
+    ],
     transition: {
-      opacity: { duration: 0.18, ease: "easeOut" },
-      transform: { duration: 0.34, ease: EASE_SPRING },
+      opacity: { duration: 0.2, ease: "easeOut" },
+      transform: {
+        duration: 0.5,
+        times: [0, 0.5, 0.78, 1],
+        ease: [[0.2, 0.8, 0.3, 1], "easeInOut", "easeInOut"],
+      },
     },
   },
   exit: {
-    opacity: 0, transform: "translateY(4px) scale(0.985)",
-    transition: { duration: 0.13, ease: EASE_IN },
+    opacity: 0, transform: "translateY(6px) scale(0.97)",
+    transition: { duration: 0.14, ease: EASE_IN },
   },
 };
 
