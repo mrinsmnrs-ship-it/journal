@@ -1,23 +1,23 @@
-/* Semua kontrol di form Log Trade (Date, Symbol, Direction, Risk, R-Multiple,
-   Followed Rules) dibuat selebar sama dan tinggi sama supaya rapi sejajar.
-   Ubah --ctl-w untuk melebarkan / menyempitkan semuanya sekaligus. */
+/* Semua kontrol di form Log Trade (Date, Symbol, Direction, Followed Rules,
+   Risk, R-Multiple) selebar kolom grid 2 kolom dan setinggi sama supaya rapi.
+   Ubah --ctl-h untuk menebalkan / menipiskan semua balok sekaligus. */
 .ctl-wrap {
-  --ctl-w: 144px;
   --ctl-h: 36px;
   --ctl-r: 10px;
-  width: var(--ctl-w);
-  flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
   display: flex;
 }
 
-/* RubberSegment: penuh selebar wrapper, kolom ikut melebar rata */
+/* RubberSegment: penuh selebar kolom, isi ikut melebar rata */
 .ctl-wrap .rubber-segment {
   display: grid;
   width: 100%;
+  min-width: 0;
   box-sizing: border-box;
 }
 
-/* ScrubField: selebar wrapper, tinggi & sudut disamakan dengan segment */
+/* ScrubField: selebar kolom, tinggi & sudut disamakan dengan segment */
 .ctl-wrap .scrub-field {
   width: 100%;
   height: var(--ctl-h);
