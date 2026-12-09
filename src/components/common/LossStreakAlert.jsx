@@ -50,11 +50,11 @@ export default function LossStreakAlert({ trades }) {
   return (
     <motion.div
       role="alert"
-      initial={{ y: "-100%", x: "-50%" }}
-      animate={{ y: 0, x: "-50%" }}
+      initial={{ y: -14, x: "-50%", opacity: 0 }}
+      animate={{ y: 0, x: "-50%", opacity: 1 }}
       style={{
-        position: "fixed", top: 0, left: "50%", zIndex: 50, whiteSpace: "nowrap", textAlign: "center",
-        paddingTop: "env(safe-area-inset-top, 0px)", display: "flex", flexDirection: "column",
+        position: "absolute", top: 0, left: "50%", whiteSpace: "nowrap", textAlign: "center",
+        display: "flex", flexDirection: "column",
         alignItems: "center", gap: 3, fontFamily: SANS, fontSize: 11, lineHeight: 1.4, pointerEvents: "none",
       }}
     >
