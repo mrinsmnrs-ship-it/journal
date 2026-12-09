@@ -236,8 +236,6 @@ function RJournal({ user }) {
               ) : (
                 <LogTradeForm form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} symbolOptions={symbolOptions} onAddSymbolOption={addSymbolOption} onDeleteSymbolOption={deleteSymbolOption} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
               )}
-
-              <Footer />
             </div>
           </div>
         </div>
@@ -250,6 +248,8 @@ function RJournal({ user }) {
           indicator={navIndicator}
           accentColor={C.btnAccent}
         />
+
+        <Footer />
 
         {user && showReset && (
           <ResetModal
