@@ -207,6 +207,12 @@ function RJournal({ user }) {
 
           <PerfMarquee stats={stats} />
 
+          {user && loaded && (
+            <div style={{ position: "relative", height: 0, zIndex: 30, flexShrink: 0 }}>
+              <LossStreakAlert trades={trades} />
+            </div>
+          )}
+
           {(tab === "journal" || tab === "dashboard") && (
             <PeriodFilterBar
               period={tab === "journal" ? journalPeriod : dashboardPeriod}
@@ -243,8 +249,6 @@ function RJournal({ user }) {
           indicator={navIndicator}
           accentColor={C.btnAccent}
         />
-
-        {user && loaded && <LossStreakAlert trades={trades} />}
 
         {user && showReset && (
           <ResetModal
