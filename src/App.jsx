@@ -251,8 +251,9 @@ function RJournal({ user }) {
 
         <Footer />
 
-        {user && showReset && (
+        {user && (
           <ResetModal
+            open={showReset}
             email={user.email} config={emailConfig} onClose={() => setShowReset(false)}
             onSaveConfig={saveEmailConfig} onReset={resetJournal}
           />
