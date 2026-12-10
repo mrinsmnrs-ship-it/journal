@@ -57,7 +57,7 @@ export default function ConfirmModal({
               width: "100%", maxWidth: 360, boxSizing: "border-box",
               background: C.bg, border: `1px solid ${C.line}`, borderRadius: 16,
               padding: 24, fontFamily: SANS, color: C.ink,
-              boxShadow: "0 16px 48px rgba(0,0,0,0.6)",
+              boxShadow: "none",
             }}
           >
             <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-0.01em", marginBottom: message ? 8 : 22 }}>
