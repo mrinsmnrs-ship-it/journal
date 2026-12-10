@@ -182,11 +182,12 @@ function RJournal({ user }) {
   }, [tab]);
 
   const C = DARK;
+  const appStyles = useMemo(() => getAppStyles(C, SANS), [C]);
 
   return (
     <ThemeContext.Provider value={C}>
       <div className="app-root" style={{ ...getPageBackground(C), color: C.ink, fontFamily: SANS }}>
-        <style>{getAppStyles(C, SANS)}</style>
+        <style>{appStyles}</style>
         <div className="app-shell">
           {user && loaded && (
             <div style={{ position: "relative", height: 0, zIndex: 30, flexShrink: 0 }}>
