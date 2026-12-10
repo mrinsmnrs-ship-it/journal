@@ -4,12 +4,6 @@ import { createPortal } from "react-dom";
 import { gsap } from "gsap";
 import "./BubbleMenu.css";
 
-// Urutannya sama dengan NAV: Log Trade, History, Dashboard.
-const LOOKS = [
-  { rotation: -5, color: "#3b82f6" },
-  { rotation: 5, color: "#10b981" },
-  { rotation: -5, color: "#f59e0b" },
-];
 const STAGGER = 0.12;
 const DURATION = 0.5;
 
@@ -34,7 +28,7 @@ export default function BubbleMenu({ items, activeKey, onSelect }) {
 
     if (open) {
       gsap.to(overlay, { opacity: 1, duration: 0.2 * speed });
-      gsap.set(pills, { scale: 0, rotation: (i) => LOOKS[i % LOOKS.length].rotation });
+      gsap.set(pills, { scale: 0 });
       gsap.set(labels, { y: 24, autoAlpha: 0 });
       pills.forEach((pill, i) => {
         const delay = Math.max(0, i * STAGGER + gsap.utils.random(-0.05, 0.05)) * speed;
@@ -81,12 +75,11 @@ export default function BubbleMenu({ items, activeKey, onSelect }) {
 
       {mounted && createPortal(
         <nav ref={overlayRef} className="bm-overlay" aria-label="Navigasi">
-          {items.map((item, i) => (
+          {items.map((item) => (
             <button
               key={item.key}
               type="button"
               className="bm-pill"
-              style={{ "--bm-color": LOOKS[i % LOOKS.length].color }}
               aria-current={activeKey === item.key ? "page" : undefined}
               onClick={() => { onSelect(item.key); setOpen(false); }}
             >
