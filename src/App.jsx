@@ -28,7 +28,6 @@ import LossStreakAlert from "./components/common/LossStreakAlert.jsx";
 import LogTradeForm from "./components/trade/LogTradeForm.jsx";
 import JournalList from "./components/JournalList.jsx";
 import Dashboard from "./components/dashboard/Dashboard.jsx";
-import AnimatedContent from "./components/AnimatedContent.jsx";
 
 export default function App() {
   const [user, setUser] = useState(undefined);
@@ -219,16 +218,8 @@ function RJournal({ user }) {
               {!loaded ? (
                 <LoadingScreen />
               ) : (
-                // key={tab}: animasi diputar ulang setiap ganti halaman.
-                <AnimatedContent
-                  key={tab}
-                  trigger="mount"
-                  direction="horizontal"
-                  reverse={slideBack}
-                  distance={48}
-                  scale={0.97}
-                  duration={0.55}
-                >
+                // key={tab}: animasi diputar ulang setiap ganti halaman (CSS .page-enter, lihat styles/mobile.js).
+                <div key={tab} className={slideBack ? "page-enter page-enter--back" : "page-enter"}>
                   {tab === "journal" ? (
                     <JournalList trades={trades} onDelete={handleDelete} onGoLog={() => changeTab("log")} period={period} />
                   ) : tab === "dashboard" ? (
@@ -236,7 +227,7 @@ function RJournal({ user }) {
                   ) : (
                     <LogTradeForm form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
                   )}
-                </AnimatedContent>
+                </div>
               )}
             </div>
           </div>
