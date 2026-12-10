@@ -1,46 +1,26 @@
-// Menu bubble: tombol di topbar + pill yang muncul memantul satu per satu.
-import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
+// Menu bubble: tombol di topbar + pill yang muncul berurutan.
+// Animasi sekarang murni CSS (lihat BubbleMenu.css): lebih ringan dan tidak lag di HP.
+import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { gsap } from "gsap";
 import "./BubbleMenu.css";
 
-const STAGGER = 0.12;
-const DURATION = 0.5;
+const EXIT_MS = 150; // samakan dengan durasi animasi keluar di CSS
 
 export default function BubbleMenu({ items, activeKey, onSelect, actions = [] }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const toggleRef = useRef(null);
-  const overlayRef = useRef(null);
 
   function toggle() {
     if (!open) setMounted(true);
     setOpen(!open);
   }
 
-  useLayoutEffect(() => {
-    const overlay = overlayRef.current;
-    if (!mounted || !overlay) return;
-    const pills = overlay.querySelectorAll(".bm-pill");
-    const labels = overlay.querySelectorAll(".bm-label");
-    const speed = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
-    gsap.killTweensOf([overlay, ...pills, ...labels]);
-
-    if (open) {
-      gsap.to(overlay, { opacity: 1, duration: 0.2 * speed });
-      gsap.set(pills, { scale: 0 });
-      gsap.set(labels, { y: 24, autoAlpha: 0 });
-      pills.forEach((pill, i) => {
-        const delay = Math.max(0, i * STAGGER + gsap.utils.random(-0.05, 0.05)) * speed;
-        gsap.timeline({ delay })
-          .to(pill, { scale: 1, duration: DURATION * speed, ease: "back.out(1.5)" })
-          .to(labels[i], { y: 0, autoAlpha: 1, duration: DURATION * speed, ease: "power3.out" }, `-=${DURATION * 0.9 * speed}`);
-      });
-    } else {
-      gsap.to(labels, { y: 24, autoAlpha: 0, duration: 0.2 * speed, ease: "power3.in" });
-      gsap.to(pills, { scale: 0, duration: 0.2 * speed, ease: "power3.in" });
-      gsap.to(overlay, { opacity: 0, duration: 0.25 * speed, onComplete: () => setMounted(false) });
-    }
+  // Setelah animasi keluar selesai, lepas overlay dari DOM.
+  useEffect(() => {
+    if (open || !mounted) return;
+    const t = setTimeout(() => setMounted(false), EXIT_MS);
+    return () => clearTimeout(t);
   }, [open, mounted]);
 
   // Ketuk di luar pill (latar atau topbar) atau tekan Esc untuk menutup.
@@ -74,23 +54,25 @@ export default function BubbleMenu({ items, activeKey, onSelect, actions = [] })
       </button>
 
       {mounted && createPortal(
-        <nav ref={overlayRef} className="bm-overlay" aria-label="Navigasi">
-          {items.map((item) => (
+        <nav className={`bm-overlay ${open ? "bm-in" : "bm-out"}`} aria-label="Navigasi">
+          {items.map((item, i) => (
             <button
               key={item.key}
               type="button"
               className="bm-pill"
+              style={{ "--i": i }}
               aria-current={activeKey === item.key ? "page" : undefined}
               onClick={() => { onSelect(item.key); setOpen(false); }}
             >
               <span className="bm-label">{item.label}</span>
             </button>
           ))}
-          {actions.map((a) => (
+          {actions.map((a, i) => (
             <button
               key={a.key}
               type="button"
               className="bm-pill"
+              style={{ "--i": items.length + i }}
               onClick={() => { setOpen(false); a.onClick?.(); }}
             >
               <span className="bm-label">{a.label}</span>
