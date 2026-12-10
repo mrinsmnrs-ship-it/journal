@@ -86,7 +86,8 @@ const AnimatedContent = ({
         scale: 1,
         opacity: 1,
         duration,
-        ease
+        ease,
+        force3D: true
       };
 
       if (blur > 0) {
@@ -111,9 +112,14 @@ const AnimatedContent = ({
       }
       if (stagger > 0) to.stagger = { each: stagger, from: staggerFrom };
 
+      // Promosikan ke layer GPU hanya selama animasi berjalan, lalu lepas lagi.
+      gsap.set(targets, { willChange: 'transform, opacity' });
+
       const settle = () => {
         if (scrub) return;
-        gsap.set(targets, { clearProps: mask ? 'filter,transform,maskImage,webkitMaskImage' : 'filter,transform' });
+        gsap.set(targets, {
+          clearProps: mask ? 'filter,transform,willChange,maskImage,webkitMaskImage' : 'filter,transform,willChange'
+        });
       };
 
       const disappear = () => {
