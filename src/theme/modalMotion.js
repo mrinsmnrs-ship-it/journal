@@ -2,7 +2,7 @@
 // theme/modalMotion.js
 // -----------------------------------------------------------------------------
 // Satu sumber untuk tampilan + animasi SEMUA popup (gaya dashboard modern ala
-// Cloudflare): latar belakang langsung ter-blur + redup, kartu muncul dengan
+// Cloudflare): latar belakang redup (tanpa blur), kartu muncul dengan
 // fade + naik sedikit + scale halus, keluar lebih cepat dari masuknya.
 // Ubah angka di sini -> semua popup ikut berubah.
 // ============================================================================
@@ -12,12 +12,9 @@ export const EASE_OUT = [0.2, 0.8, 0.2, 1];
 // Kurva keluar: ringan dan cepat.
 export const EASE_IN = [0.4, 0, 1, 1];
 
-export const BACKDROP_BG = "rgba(0,0,0,0.45)";
-export const BLUR_PX = 8;
+export const BACKDROP_BG = "rgba(0,0,0,0.6)";
 
-// Props motion untuk lapisan latar. Blur dibuat TETAP (di backdropStyle) dan
-// yang dianimasikan hanya opacity-nya -> jalan di GPU, jauh lebih mulus
-// daripada menganimasikan nilai blur lewat JS.
+// Props motion untuk lapisan latar. Hanya opacity yang dianimasikan -> jalan di GPU.
 export const backdropMotion = {
   initial: { opacity: 0 },
   animate: { opacity: 1, transition: { duration: 0.2, ease: "easeOut" } },
@@ -64,11 +61,9 @@ export const backdropStyle = (z, pad = 20) => ({
   display: "flex", alignItems: "center", justifyContent: "center",
   padding: pad, boxSizing: "border-box",
   background: BACKDROP_BG,
-  backdropFilter: `blur(${BLUR_PX}px)`,
-  WebkitBackdropFilter: `blur(${BLUR_PX}px)`,
   willChange: "opacity",
 });
 
 export const MODAL_RADIUS = 12;   // sudut kartu popup
 export const CONTROL_RADIUS = 8;  // sudut tombol/input di dalam popup
-export const MODAL_SHADOW = "0 24px 64px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.35)";
+export const MODAL_SHADOW = "none";
