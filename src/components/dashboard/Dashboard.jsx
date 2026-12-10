@@ -16,6 +16,7 @@ import {
   computeEquityCurve, computeDailyR, computeSymbolStats, computeStats, computeLossStreak,
 } from "../../utils/stats.js";
 import CountUp from "../../CountUp.jsx";
+import Folder from "../Folder.jsx";
 
 // ---- Dashboard ----
 
@@ -212,6 +213,22 @@ function TradeCalendarMonth({ trades }) {
   const [viewYear, setViewYear] = useState(initial.getFullYear());
   const [viewMonth, setViewMonth] = useState(initial.getMonth());
   const [slideDir, setSlideDir] = useState(1);
+  const [folderOpen, setFolderOpen] = useState(false);
+
+  // Folder memuat 6 bulan (batas komponen): Jan-Jun atau Jul-Des, mengikuti bulan yang sedang dilihat.
+  const half = viewMonth < 6 ? 0 : 1;
+  const folderItems = useMemo(
+    () => CAL_MONTHS.slice(half * 6, half * 6 + 6).map((m) => ({ title: m })),
+    [half]
+  );
+  const FOLDER_SIZE = 1.1;
+
+  function pickMonth(index) {
+    const next = half * 6 + index;
+    setSlideDir(next >= viewMonth ? 1 : -1);
+    setViewMonth(next);
+    setFolderOpen(false);
+  }
 
   const daysCount = new Date(viewYear, viewMonth + 1, 0).getDate();
   const firstDay = new Date(viewYear, viewMonth, 1).getDay();
@@ -234,6 +251,31 @@ function TradeCalendarMonth({ trades }) {
 
   return (
     <div>
+      {/* Folder putih: tab = tahun, isi = nama bulan. Tap folder untuk buka, tap bulan untuk pindah. */}
+      <div
+        style={{
+          display: "flex", justifyContent: "center",
+          paddingTop: folderOpen ? Math.round(135 * FOLDER_SIZE) : 0,
+          marginBottom: 18,
+          transition: "padding-top 0.4s cubic-bezier(0.23, 1, 0.32, 1)",
+        }}
+      >
+        <Folder
+          label={String(viewYear)}
+          items={folderItems}
+          color="#ffffff"
+          paperColor="#f4f4f5"
+          tabPosition="right"
+          layout="stack"
+          size={FOLDER_SIZE}
+          open={folderOpen}
+          onOpenChange={setFolderOpen}
+          onItemClick={(_, index) => pickMonth(index)}
+          zoomOnClick={false}
+          draggable={false}
+          theme="dark"
+        />
+      </div>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
         <button type="button" onClick={prevMonth} style={navBtnStyle} aria-label="Previous month">
           <ChevronLeft size={18} />
