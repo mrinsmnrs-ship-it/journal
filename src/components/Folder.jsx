@@ -5,7 +5,7 @@ import './Folder.css';
 
 const TAU = Math.PI * 2;
 const STEP = 1 / 240;
-const MAX_ITEMS = 6;
+const MAX_ITEMS = 12;
 const DEFAULT_ITEMS = [{ title: 'Brand guidelines' }, { title: 'Launch plan' }, { title: 'Moodboard' }];
 
 const PILE_TURN = [0.5, -1.1, 1.5, -0.7, 1.2, -1.6];
@@ -30,6 +30,10 @@ const FLAP_REST = [
 const SPREAD_TURN = [4, -5, 3, -6, 5, -3];
 const SPREAD_DROP = [0.03, -0.04, 0.05, -0.02, 0.04, -0.05];
 const DROP_TURN = [-6, 4, -3, 7, -5, 3];
+const GRID_COLS = 4;
+const GRID_TURN = [-3.5, 2.5, -2, 4, 3, -4, 2, -3, 3.5, -2.5, 2.8, -3.2];
+const GRID_DX = [-4, 5, -3, 6, 4, -5, 3, -6, 5, -3, 4, -5];
+const GRID_DY = [3, -4, 5, -3, -5, 4, -2, 5, -4, 3, -3, 4];
 const BOOK_ANGLES = { open: -180, receive: -24, peek: -13, rest: 0 };
 const FLAP_ANGLES = { open: -64, receive: -30, peek: -15, rest: 0 };
 const LAYERS = { out: 50, drag: 80, focus: 90 };
@@ -722,11 +726,33 @@ const placeBook = (rank, count, phase, layout, g) => {
 };
 
 const placeFlap = (rank, count, phase, layout, g, pointer) => {
-  const rest = FLAP_REST[rank] ?? FLAP_REST[FLAP_REST.length - 1];
+  const rest = FLAP_REST[rank % FLAP_REST.length];
   const floor = g.tabH + g.h - 5 * g.scale - g.docH / 2;
   const mid = (count - 1) / 2;
   if (phase === 'open') {
     const lift = g.tabH - g.h * 0.02;
+    if (layout === 'grid') {
+      // Beberapa baris kertas, sedikit berantakan; tiap kertas menimpa bagian bawah/kanan tetangganya
+      // sehingga judul di pojok kiri atas tetap kelihatan.
+      const rows = Math.ceil(count / GRID_COLS);
+      const pos = count - 1 - rank;
+      const row = Math.floor(pos / GRID_COLS);
+      const col = pos % GRID_COLS;
+      const inRow = Math.min(GRID_COLS, count - row * GRID_COLS);
+      const fit = Math.min(0.62, (g.w * 1.1) / (3 * 0.78 + 1) / g.docW);
+      const stepX = g.docW * fit * 0.78;
+      const stepY = g.docH * fit * 0.45;
+      const bottom = g.tabH + g.h * 0.36;
+      const j = pos % GRID_TURN.length;
+      return {
+        x: g.w / 2 + (col - (inRow - 1) / 2) * stepX + GRID_DX[j] * g.scale,
+        y: bottom - (rows - 1 - row) * stepY + GRID_DY[j] * g.scale,
+        z: 0,
+        r: GRID_TURN[j],
+        ry: 0,
+        s: fit
+      };
+    }
     if (layout === 'stack') {
       const strip = Math.min(30 * g.scale, (g.h * 0.62) / Math.max(1, count - 1));
       const fit = 1.04 - rank * 0.05;
