@@ -40,7 +40,6 @@
   border-radius: var(--swap-radius);
   overflow: hidden;
   isolation: isolate;
-  box-shadow: var(--swap-shadow);
   pointer-events: auto;
   user-select: none;
   -webkit-user-select: none;
@@ -81,9 +80,7 @@
   inset: 0;
   z-index: 2;
   border-radius: inherit;
-  box-shadow:
-    inset 0 0 0 1px var(--swap-tile-edge),
-    inset 0 1px 0 var(--swap-tile-highlight);
+  box-shadow: inset 0 0 0 1px var(--swap-tile-edge);
   pointer-events: none;
 }
 
