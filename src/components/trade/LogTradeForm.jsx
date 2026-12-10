@@ -33,6 +33,8 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
   // Lebar tombol slide mengikuti lebar form (SlideCommit butuh angka px).
   const slideWrapRef = useRef(null);
   const [slideW, setSlideW] = useState(320);
+  // Form di-reset setelah save, jadi slider ditahan tetap aktif sampai animasi "Saved" selesai.
+  const [locked, setLocked] = useState(false);
   useEffect(() => {
     const el = slideWrapRef.current;
     if (!el) return;
@@ -185,7 +187,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
           <div key={i} style={{ width: "25%", boxSizing: "border-box", padding: "0 5px 10px" }}>
             <div style={{ position: "relative", width: "100%", aspectRatio: "1" }}>
               <img src={src} alt="" style={{
-                width: "100%", height: "100%", objectFit: "cover", border: `1px solid ${C.line}`, borderRadius: 0,
+                width: "100%", height: "100%", objectFit: "cover", border: `1px solid ${C.line}`, borderRadius: 10,
                 display: "block",
               }} />
               <button
@@ -209,7 +211,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
               disabled={imageUploading}
               aria-label="Add image"
               style={{
-                width: "100%", aspectRatio: "1", border: `1px dashed ${C.line}`, borderRadius: 0,
+                width: "100%", aspectRatio: "1", border: `1px dashed ${C.line}`, borderRadius: 10,
                 background: C.inputBg, color: C.muted, display: "flex", alignItems: "center", justifyContent: "center",
                 cursor: imageUploading ? "wait" : "pointer",
               }}
@@ -229,18 +231,23 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
       </div>
       <div ref={slideWrapRef} style={{ width: "100%" }}>
         <SlideCommit
+          className="slide-commit--save"
           label="Slide to save"
           doneLabel="Saved"
           errorLabel="Save failed"
           width={slideW}
           height={56}
-          radius={0}
+          radius={10}
           trackColor="#1c1c1c"
-          handleColor={C.btnAccent}
-          successColor={C.sage}
+          handleColor="#ffffff"
+          successColor={C.btnAccent}
           dangerColor={C.rustRed}
-          disabled={!canSave}
-          onConfirm={() => handleSave()}
+          disabled={!canSave && !locked}
+          onConfirm={async () => {
+            setLocked(true);
+            try { await handleSave(); } catch (e) { setLocked(false); throw e; }
+          }}
+          onDone={() => setTimeout(() => setLocked(false), 1700)}
         />
       </div>
           </div>
