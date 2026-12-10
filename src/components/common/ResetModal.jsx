@@ -1,24 +1,27 @@
-// Reset jurnal setelah pengguna memasukkan password login lagi.
+// Halaman Reset Journal layar penuh (menggantikan popup reset lama).
+// Nama file & props tetap sama, jadi App.jsx tidak perlu diubah.
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { EmailAuthProvider, reauthenticateWithCredential, sendPasswordResetEmail } from "firebase/auth";
 import { auth } from "../../firebase";
 import { useTheme, SANS } from "../../theme/tokens.js";
-import { backdropMotion, cardMotion, backdropStyle, MODAL_SHADOW, MODAL_RADIUS, CONTROL_RADIUS } from "../../theme/modalMotion.js";
+
+const RADIUS = 12;
+const FIELD_BG = "rgba(255,255,255,0.04)";
 
 export default function ResetModal({ open, email, onClose, onReset }) {
   const C = useTheme();
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
+  const [showPw, setShowPw] = useState(false);
+  const [message, setMessage] = useState({ text: "", ok: false });
   const [busy, setBusy] = useState(false);
   // readOnly sampai diklik, supaya browser tidak mengisi password tersimpan.
   const [locked, setLocked] = useState(true);
 
-  // Bersihkan isian setiap kali popup dibuka lagi (komponen tetap mounted
-  // supaya animasi keluar bisa jalan).
   useEffect(() => {
-    if (open) { setPassword(""); setMessage(""); setBusy(false); setLocked(true); }
+    if (open) { setPassword(""); setShowPw(false); setMessage({ text: "", ok: false }); setBusy(false); setLocked(true); }
   }, [open]);
 
   useEffect(() => {
@@ -30,30 +33,24 @@ export default function ResetModal({ open, email, onClose, onReset }) {
     return () => { document.body.style.overflow = prev; document.removeEventListener("keydown", onKey); };
   }, [open, onClose]);
 
-  const btn = {
-    borderRadius: CONTROL_RADIUS,
-    flex: 1, padding: "10px 0", border: `1px solid ${C.line}`, background: "transparent",
-    color: C.ink, fontFamily: SANS, fontSize: 13, fontWeight: 600, cursor: "pointer",
-  };
-
   async function forgot() {
     try {
       await sendPasswordResetEmail(auth, email);
-      setMessage(`Password reset link sent to ${email}.`);
+      setMessage({ text: `Password reset link sent to ${email}.`, ok: true });
     } catch (err) {
-      setMessage("Could not send the link. Try again later.");
+      setMessage({ text: "Could not send the link. Try again later.", ok: false });
     }
   }
 
   async function confirm() {
     if (!password || busy) return;
     setBusy(true);
-    setMessage("");
+    setMessage({ text: "", ok: false });
     try {
       await reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(email, password));
     } catch (err) {
       const wrong = ["auth/wrong-password", "auth/invalid-credential"].includes(err.code);
-      setMessage(wrong ? "Wrong password." : "Could not verify. Try again later.");
+      setMessage({ text: wrong ? "Wrong password." : "Could not verify. Try again later.", ok: false });
       setBusy(false);
       return;
     }
@@ -61,49 +58,120 @@ export default function ResetModal({ open, email, onClose, onReset }) {
       await onReset();
       onClose();
     } catch (err) {
-      setMessage("Reset failed. Please try again.");
+      setMessage({ text: "Reset failed. Please try again.", ok: false });
       setBusy(false);
     }
   }
 
+  const link = {
+    background: "transparent", border: "none", padding: "0 0 1px", cursor: "pointer",
+    color: C.ink, fontFamily: SANS, fontSize: 15, fontWeight: 500,
+    borderBottom: `1px solid ${C.line}`,
+  };
+  const disabled = !password || busy;
+
   return createPortal(
     <AnimatePresence>
-    {open && (
-    <motion.div key="reset-overlay" onClick={onClose} {...backdropMotion} style={backdropStyle(65, 20)}>
-      <motion.div role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} {...cardMotion}
-        style={{ width: "100%", maxWidth: 320, background: C.paper, border: `1px solid ${C.line}`, borderRadius: MODAL_RADIUS, boxShadow: MODAL_SHADOW, padding: 20, color: C.ink, fontFamily: SANS }}>
-        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 8 }}>Reset Journal</div>
-        <div style={{ fontSize: 13, color: C.muted, lineHeight: 1.5, marginBottom: 14 }}>
-          All trades and images will be permanently deleted. Enter your password to confirm.
-        </div>
-        <style>{`
-          .reset-input { box-shadow: none; transition: border-color .12s ease, box-shadow .12s ease; }
-          .reset-input:focus { outline: none; border-color: ${C.clay} !important; box-shadow: 0 0 0 3px ${C.clayWash} !important; }
-          .reset-input:autofill { filter: none; box-shadow: 0 0 0 100px ${C.inputBg} inset !important; -webkit-text-fill-color: ${C.ink}; }
-        `}</style>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6, fontSize: 12 }}>
-          <span style={{ color: C.muted, fontWeight: 600 }}>PASSWORD</span>
-          <button type="button" onClick={forgot} style={{ background: "transparent", border: "none", padding: 0, color: C.muted, fontFamily: SANS, fontSize: 11, cursor: "pointer" }}>
-            Forgot password?
-          </button>
-        </div>
-        <input
-          type="password" name="reset-confirm" autoComplete="new-password" className="reset-input"
-          readOnly={locked} onFocus={() => setLocked(false)} value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && confirm()}
-          style={{ width: "100%", boxSizing: "border-box", background: C.inputBg, border: `1px solid ${C.line}`, color: C.ink, fontFamily: SANS, fontSize: 16, padding: "12px 14px", marginBottom: 12, borderRadius: CONTROL_RADIUS }}
-        />
-        {message && <div style={{ fontSize: 12, marginBottom: 12 }}>{message}</div>}
-        <div style={{ display: "flex", gap: 8 }}>
-          <button type="button" style={btn} onClick={onClose}>Cancel</button>
-          <button type="button" style={{ ...btn, background: C.popupDangerRed }} disabled={!password || busy} onClick={confirm}>
-            {busy ? "Please wait..." : "Reset"}
-          </button>
-        </div>
-      </motion.div>
-    </motion.div>
-    )}
+      {open && (
+        <motion.div
+          key="reset-page"
+          role="dialog" aria-modal="true" aria-label="Reset journal"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0, transition: { duration: 0.2, ease: "easeOut" } }}
+          exit={{ opacity: 0, y: 8, transition: { duration: 0.14, ease: "easeIn" } }}
+          style={{
+            position: "fixed", inset: 0, zIndex: 200, background: C.bg, color: C.ink,
+            fontFamily: SANS, overflowY: "auto", WebkitOverflowScrolling: "touch",
+          }}
+        >
+          <style>{`
+            .reset-input::placeholder { color: ${C.faint}; }
+            .reset-input { outline: none; box-shadow: none; transition: border-color .12s ease, box-shadow .12s ease; }
+            .reset-input:focus { border-color: ${C.clay} !important; box-shadow: 0 0 0 3px ${C.clayWash}; }
+            .reset-input:-webkit-autofill { -webkit-text-fill-color: ${C.ink}; -webkit-box-shadow: 0 0 0 100px #1a1a1a inset; }
+          `}</style>
+
+          <div style={{ maxWidth: 420, margin: "0 auto", padding: "20px 24px 40px", minHeight: "100%", boxSizing: "border-box" }}>
+            <button
+              type="button" onClick={onClose} aria-label="Back"
+              style={{
+                width: 42, height: 42, display: "flex", alignItems: "center", justifyContent: "center",
+                background: FIELD_BG, border: `1px solid ${C.line}`, borderRadius: RADIUS,
+                color: C.ink, cursor: "pointer", padding: 0,
+              }}
+            >
+              <ArrowLeft size={20} />
+            </button>
+
+            <h1 style={{ fontSize: 38, fontWeight: 700, margin: "44px 0 10px", letterSpacing: "-0.02em" }}>
+              Reset journal
+            </h1>
+            <div style={{ fontSize: 15, color: C.muted, lineHeight: 1.55, marginBottom: 32 }}>
+              All trades and images will be permanently deleted. Enter your password to confirm.
+            </div>
+
+            <div style={{ position: "relative", marginBottom: 16 }}>
+              <input
+                type={showPw ? "text" : "password"} name="reset-confirm" autoComplete="new-password"
+                className="reset-input" placeholder="Password"
+                readOnly={locked} onFocus={() => setLocked(false)} value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && confirm()}
+                style={{
+                  width: "100%", boxSizing: "border-box", height: 54,
+                  background: FIELD_BG, border: `1px solid ${C.line}`, borderRadius: RADIUS,
+                  padding: "0 52px 0 16px", color: C.ink, fontFamily: SANS, fontSize: 16,
+                }}
+              />
+              <button
+                type="button" onClick={() => setShowPw((v) => !v)}
+                aria-label={showPw ? "Hide password" : "Show password"}
+                style={{
+                  position: "absolute", right: 6, top: 6, width: 42, height: 42,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  background: "transparent", border: "none", color: C.muted, cursor: "pointer", padding: 0,
+                }}
+              >
+                {showPw ? <Eye size={20} /> : <EyeOff size={20} />}
+              </button>
+            </div>
+
+            {message.text && (
+              <div style={{
+                background: message.ok ? C.sageWash : C.rustWash, color: message.ok ? C.sage : C.rustRed,
+                borderRadius: RADIUS, padding: "11px 14px", fontSize: 13.5, marginBottom: 16,
+              }}>
+                {message.text}
+              </div>
+            )}
+
+            <button
+              type="button" disabled={disabled} onClick={confirm}
+              style={{
+                width: "100%", height: 54, borderRadius: RADIUS, border: "none",
+                background: C.popupDangerRed, color: "#fff", fontFamily: SANS, fontWeight: 700, fontSize: 16,
+                cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.5 : 1,
+              }}
+            >
+              {busy ? "Please wait..." : "Reset journal"}
+            </button>
+            <button
+              type="button" onClick={onClose}
+              style={{
+                width: "100%", height: 54, borderRadius: RADIUS, marginTop: 12,
+                background: FIELD_BG, border: `1px solid ${C.line}`, color: C.ink,
+                fontFamily: SANS, fontWeight: 600, fontSize: 16, cursor: "pointer",
+              }}
+            >
+              Cancel
+            </button>
+
+            <div style={{ display: "flex", justifyContent: "center", marginTop: 28 }}>
+              <button type="button" onClick={forgot} style={link}>Forgot password?</button>
+            </div>
+          </div>
+        </motion.div>
+      )}
     </AnimatePresence>,
     document.getElementById("root") || document.body
   );
