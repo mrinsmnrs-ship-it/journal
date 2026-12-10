@@ -19,7 +19,8 @@ const THEMES = {
     '--swap-tile': '#1c1c1c',
     '--swap-tile-edge': 'rgba(255, 255, 255, 0.14)',
     '--swap-tile-highlight': 'rgba(255, 255, 255, 0.12)',
-    '--swap-shadow': '0 30px 60px -24px rgba(0, 0, 0, 0.8), 0 10px 24px -12px rgba(0, 0, 0, 0.55)',
+    '--swap-shadow':
+      '0 1px 2px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.07), 0 8px 16px rgba(0, 0, 0, 0.06), 0 14px 32px rgba(0, 0, 0, 0.05)',
     '--swap-media-edge': 'rgba(255, 255, 255, 0.06)',
     '--swap-ink': '#f4f4f5',
     '--swap-badge': 'rgba(255, 255, 255, 0.08)',
