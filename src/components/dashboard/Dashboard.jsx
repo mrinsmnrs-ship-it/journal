@@ -136,7 +136,7 @@ function EquityCurve({ trades }) {
             cursor={{ stroke: C.faint, strokeWidth: 1 }}
           />
           <ReferenceLine y={0} stroke={C.line} />
-          <Area type="monotone" dataKey="cum" stroke={color} strokeWidth={2} fill="url(#equityFill)" dot={false} activeDot={{ r: 4 }} animationBegin={500} />
+          <Area type="monotone" dataKey="cum" stroke={color} strokeWidth={2} fill="url(#equityFill)" dot={false} activeDot={{ r: 4 }} animationBegin={250} />
         </AreaChart>
       </ResponsiveContainer>
     </div>
@@ -170,7 +170,7 @@ function TradeRBarChart({ trades }) {
           <YAxis tick={{ fontFamily: SANS, fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} width={40} />
           <Tooltip content={<TradeRTooltip />} cursor={{ fill: C.line, opacity: 0.18 }} />
           <ReferenceLine y={0} stroke={C.line} />
-          <Bar dataKey="r" radius={0} animationBegin={500}>
+          <Bar dataKey="r" radius={0} animationBegin={250}>
             {data.map((d, i) => (
               <Cell key={i} fill={d.r >= 0 ? C.sage : C.rustRed} />
             ))}
