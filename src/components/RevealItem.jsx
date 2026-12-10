@@ -27,6 +27,13 @@ export default function RevealItem({ children, once = false }) {
     };
     hide(12);
 
+    // Layer GPU hanya ada selama transisi, dilepas begitu selesai.
+    const release = (e) => {
+      if (e.target === inner && e.propertyName === "transform") inner.style.willChange = "";
+    };
+    inner.addEventListener("transitionend", release);
+    inner.addEventListener("transitioncancel", release);
+
     let first = true;
     // Yang diamati kotak luar (tidak ikut bergerak) supaya tidak berkedip.
     const observer = new IntersectionObserver(
@@ -35,6 +42,7 @@ export default function RevealItem({ children, once = false }) {
         const top = entry.boundingClientRect.top - (entry.rootBounds?.top ?? 0);
         const delay = first ? Math.min(Math.max(top, 0) / 80, 6) * 0.05 : 0;
         first = false;
+        inner.style.willChange = "transform, opacity";
         inner.style.transition = `transform 620ms ${ease} ${delay}s, opacity 300ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}s`;
         if (entry.intersectionRatio >= 0.35) {
           inner.style.transform = "";
@@ -48,7 +56,11 @@ export default function RevealItem({ children, once = false }) {
       { root: box.closest(".main-area"), threshold: [0, 0.35] }
     );
     observer.observe(box);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      inner.removeEventListener("transitionend", release);
+      inner.removeEventListener("transitioncancel", release);
+    };
   }, []);
 
   return (
