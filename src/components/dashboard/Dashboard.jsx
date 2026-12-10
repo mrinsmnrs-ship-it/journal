@@ -16,6 +16,7 @@ import {
 } from "../../utils/stats.js";
 import CountUp from "../../CountUp.jsx";
 import CardSwap, { Card } from "../CardSwap.jsx";
+import RevealItem from "../RevealItem.jsx";
 
 // ---- Dashboard ----
 
@@ -28,7 +29,7 @@ function AnimatedStat({ value, decimals = 0, prefix = "", suffix = "", separator
   return (
     <>
       {v > 0 ? prefix : ""}
-      <CountUp to={v} decimals={decimals} separator={separator} duration={0.8} />
+      <CountUp to={v} decimals={decimals} separator={separator} duration={0.8} delay={0.35} />
       {suffix}
     </>
   );
@@ -49,7 +50,7 @@ function BarBox({ children }) {
 // One row: label on the left, a filled track in the middle (omitted when
 // `percent` isn't given, e.g. a raw count like Total Trades), and the
 // display value on the right. `sub` is optional smaller text below the row.
-function BarRow({ label, percent, display, isFirst, sub }) {
+function BarRowContent({ label, percent, display, isFirst, sub }) {
   const C = useTheme();
   const hasBar = percent !== undefined && percent !== null;
 
@@ -101,6 +102,15 @@ function BarRow({ label, percent, display, isFirst, sub }) {
     </div>
   );
 }
+
+function BarRow(props) {
+  return (
+    <RevealItem>
+      <BarRowContent {...props} />
+    </RevealItem>
+  );
+}
+
 function EquityCurve({ trades }) {
   const C = useTheme();
   const data = useMemo(() => computeEquityCurve(trades), [trades]);
@@ -338,12 +348,14 @@ export default function Dashboard({ trades, period, customRange }) {
         <div style={{ color: C.muted, fontSize: 16, marginBottom: 28 }}>No trades logged in this period.</div>
       ) : (
         <>
-          <div style={{ marginTop: 0, marginBottom: 16, padding: "0 4px" }}>
-            <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 20, letterSpacing: "-0.01em", color: C.ink }}>Summary</div>
-            <div style={{ fontSize: 11, color: C.muted, marginTop: 3, marginBottom: 0 }}>
-              {filteredTrades.length} trade{filteredTrades.length === 1 ? "" : "s"} in this period
+          <RevealItem>
+            <div style={{ marginTop: 0, marginBottom: 16, padding: "0 4px" }}>
+              <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 20, letterSpacing: "-0.01em", color: C.ink }}>Summary</div>
+              <div style={{ fontSize: 11, color: C.muted, marginTop: 3, marginBottom: 0 }}>
+                {filteredTrades.length} trade{filteredTrades.length === 1 ? "" : "s"} in this period
+              </div>
             </div>
-          </div>
+          </RevealItem>
           <div style={{ marginBottom: 22 }}>
             <BarBox>
               <BarRow isFirst label="Total Trades" display={<AnimatedStat value={stats.total} decimals={0} />} />
@@ -358,18 +370,22 @@ export default function Dashboard({ trades, period, customRange }) {
           </div>
 
           <div style={{ marginBottom: 22 }}>
-            <div style={{ padding: "0 4px", marginBottom: 16 }}>
-              <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 20, letterSpacing: "-0.01em", color: C.ink }}>Performance by Symbol</div>
-              <div style={{ fontSize: 11, color: C.muted, marginTop: 3, marginBottom: 0 }}>Total R per symbol, sorted by most profitable</div>
-            </div>
+            <RevealItem>
+              <div style={{ padding: "0 4px", marginBottom: 16 }}>
+                <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 20, letterSpacing: "-0.01em", color: C.ink }}>Performance by Symbol</div>
+                <div style={{ fontSize: 11, color: C.muted, marginTop: 3, marginBottom: 0 }}>Total R per symbol, sorted by most profitable</div>
+              </div>
+            </RevealItem>
             <SymbolPerformanceBars trades={trades} filteredTrades={filteredTrades} />
           </div>
 
           <div>
-            <div style={{ padding: "0 4px", marginBottom: 16 }}>
-              <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 20, letterSpacing: "-0.01em", color: C.ink }}>Trade Calendar</div>
-              <div style={{ fontSize: 11, color: C.muted, marginTop: 3, marginBottom: 0 }}>Daily P&amp;L</div>
-            </div>
+            <RevealItem>
+              <div style={{ padding: "0 4px", marginBottom: 16 }}>
+                <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 20, letterSpacing: "-0.01em", color: C.ink }}>Trade Calendar</div>
+                <div style={{ fontSize: 11, color: C.muted, marginTop: 3, marginBottom: 0 }}>Daily P&amp;L</div>
+              </div>
+            </RevealItem>
             <div style={{ width: "100%", background: C.paperSoftStat, borderRadius: 0, padding: "16px 18px" }}>
               <TradeCalendarMonth trades={trades} />
             </div>
