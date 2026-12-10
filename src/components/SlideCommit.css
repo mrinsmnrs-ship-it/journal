@@ -199,3 +199,8 @@
     }
   }
 }
+
+/* Varian tombol "Slide to save": teks putih terang */
+.slide-commit--save .slide-commit__text--plain {
+  color: #ffffff;
+}
