@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { SANS, useTheme } from "../theme/tokens.js";
 import { parseISO, startOfWeek, startOfMonth, startOfYear } from "../utils/date.js";
 import TradeCard from "./TradeCard.jsx";
+import RevealItem from "./RevealItem.jsx";
 
 export default function JournalList({ trades, onDelete, onGoLog, period, customRange }) {
   const C = useTheme();
@@ -41,8 +42,10 @@ export default function JournalList({ trades, onDelete, onGoLog, period, customR
         <div style={{ color: C.muted, fontSize: 16, marginBottom: 16 }}>No trades logged in this period.</div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 14, width: "100%", maxWidth: "100%" }}>
-          {filteredTrades.map((t) => (
-            <TradeCard key={t.id} t={t} onSwipeDelete={() => onDelete(t.id)} />
+          {filteredTrades.map((t, i) => (
+            <RevealItem key={t.id} index={i}>
+              <TradeCard t={t} onSwipeDelete={() => onDelete(t.id)} />
+            </RevealItem>
           ))}
         </div>
       )}
