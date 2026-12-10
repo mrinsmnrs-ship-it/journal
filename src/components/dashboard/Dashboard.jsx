@@ -88,7 +88,7 @@ function BarRowContent({ label, percent, display, isFirst, sub }) {
               opacity of 0.7 rather than full strength — these bars are static and
               never get pressed, so they should always read as the calmer, un-pressed
               state, not the bold/vivid pressed one. */}
-          <div style={{ width: `${clamp(percent, 0, 100)}%`, height: "100%", background: C.ink, opacity: 0.7, transition: "width 0.7s cubic-bezier(.4,0,.2,1)" }} />
+          <div style={{ width: "100%", height: "100%", background: C.ink, opacity: 0.7, transformOrigin: "left center", transform: `scaleX(${clamp(percent, 0, 100) / 100})`, transition: "transform 0.7s cubic-bezier(.4,0,.2,1)", willChange: "transform" }} />
         </div>
         <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: 12, color: C.ink, minWidth: 44, textAlign: "right", flexShrink: 0 }}>
           {display}
@@ -136,7 +136,7 @@ function EquityCurve({ trades }) {
             cursor={{ stroke: C.faint, strokeWidth: 1 }}
           />
           <ReferenceLine y={0} stroke={C.line} />
-          <Area type="monotone" dataKey="cum" stroke={color} strokeWidth={2} fill="url(#equityFill)" dot={false} activeDot={{ r: 4 }} />
+          <Area type="monotone" dataKey="cum" stroke={color} strokeWidth={2} fill="url(#equityFill)" dot={false} activeDot={{ r: 4 }} animationBegin={500} />
         </AreaChart>
       </ResponsiveContainer>
     </div>
@@ -170,7 +170,7 @@ function TradeRBarChart({ trades }) {
           <YAxis tick={{ fontFamily: SANS, fontSize: 11, fill: C.muted }} axisLine={false} tickLine={false} width={40} />
           <Tooltip content={<TradeRTooltip />} cursor={{ fill: C.line, opacity: 0.18 }} />
           <ReferenceLine y={0} stroke={C.line} />
-          <Bar dataKey="r" radius={0}>
+          <Bar dataKey="r" radius={0} animationBegin={500}>
             {data.map((d, i) => (
               <Cell key={i} fill={d.r >= 0 ? C.sage : C.rustRed} />
             ))}
