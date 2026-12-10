@@ -8,6 +8,7 @@ import ScrubField from "../ScrubField.jsx";
 import { todayISO } from "../../utils/date.js";
 import SlideCommit from "../SlideCommit.jsx";
 import RiskRPanel from "./RiskRPanel.jsx";
+import RevealItem from "../RevealItem.jsx";
 import "./controls.css";
 
 const SYMBOLS = ["NASDAQ", "S&P"];
@@ -38,7 +39,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
   useEffect(() => {
     const el = slideWrapRef.current;
     if (!el) return;
-    const measure = () => setSlideW(Math.max(200, Math.round(el.getBoundingClientRect().width)));
+    const measure = () => setSlideW(Math.max(200, el.offsetWidth));
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(measure);
@@ -182,74 +183,78 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
           }}
         />
       </Field>
-      <div style={{ marginTop: 20, marginBottom: 22, marginLeft: -5, marginRight: -5, display: "flex", flexWrap: "wrap" }}>
-        {(form.images || []).map((src, i) => (
-          <div key={i} style={{ width: "25%", boxSizing: "border-box", padding: "0 5px 10px" }}>
-            <div style={{ position: "relative", width: "100%", aspectRatio: "1" }}>
-              <img src={src} alt="" style={{
-                width: "100%", height: "100%", objectFit: "cover", border: `1px solid ${C.line}`, borderRadius: 10,
-                display: "block",
-              }} />
+      <RevealItem once>
+        <div style={{ marginTop: 20, marginBottom: 22, marginLeft: -5, marginRight: -5, display: "flex", flexWrap: "wrap" }}>
+          {(form.images || []).map((src, i) => (
+            <div key={i} style={{ width: "25%", boxSizing: "border-box", padding: "0 5px 10px" }}>
+              <div style={{ position: "relative", width: "100%", aspectRatio: "1" }}>
+                <img src={src} alt="" style={{
+                  width: "100%", height: "100%", objectFit: "cover", border: `1px solid ${C.line}`, borderRadius: 10,
+                  display: "block",
+                }} />
+                <button
+                  type="button"
+                  onClick={() => onRemoveImage(i)}
+                  aria-label="Remove image"
+                  style={{
+                    position: "absolute", top: -7, right: -7, width: 20, height: 20, borderRadius: "50%",
+                    background: C.ink, color: C.paper, border: `1px solid ${C.paper}`,
+                    display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0,
+                  }}
+                ><X size={12} /></button>
+              </div>
+            </div>
+          ))}
+          {(form.images || []).length < 8 && (
+            <div style={{ width: "25%", boxSizing: "border-box", padding: "0 5px 10px" }}>
               <button
                 type="button"
-                onClick={() => onRemoveImage(i)}
-                aria-label="Remove image"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={imageUploading}
+                aria-label="Add image"
                 style={{
-                  position: "absolute", top: -7, right: -7, width: 20, height: 20, borderRadius: "50%",
-                  background: C.ink, color: C.paper, border: `1px solid ${C.paper}`,
-                  display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0,
+                  width: "100%", aspectRatio: "1", border: `1px dashed ${C.line}`, borderRadius: 10,
+                  background: C.inputBg, color: C.muted, display: "flex", alignItems: "center", justifyContent: "center",
+                  cursor: imageUploading ? "wait" : "pointer",
                 }}
-              ><X size={12} /></button>
+              >
+                <Plus size={22} />
+              </button>
             </div>
-          </div>
-        ))}
-        {(form.images || []).length < 8 && (
-          <div style={{ width: "25%", boxSizing: "border-box", padding: "0 5px 10px" }}>
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={imageUploading}
-              aria-label="Add image"
-              style={{
-                width: "100%", aspectRatio: "1", border: `1px dashed ${C.line}`, borderRadius: 10,
-                background: C.inputBg, color: C.muted, display: "flex", alignItems: "center", justifyContent: "center",
-                cursor: imageUploading ? "wait" : "pointer",
-              }}
-            >
-              <Plus size={22} />
-            </button>
-          </div>
-        )}
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          onChange={(e) => { onAddImages(e.target.files); e.target.value = ""; }}
-          style={{ display: "none" }}
-        />
-      </div>
-      <div ref={slideWrapRef} style={{ width: "100%" }}>
-        <SlideCommit
-          className="slide-commit--save"
-          label="Slide to save"
-          doneLabel="Saved"
-          errorLabel="Save failed"
-          width={slideW}
-          height={56}
-          radius={10}
-          trackColor="#1c1c1c"
-          handleColor="#ffffff"
-          successColor={C.btnAccent}
-          dangerColor={C.rustRed}
-          disabled={!canSave && !locked}
-          onConfirm={async () => {
-            setLocked(true);
-            try { await handleSave(); } catch (e) { setLocked(false); throw e; }
-          }}
-          onDone={() => setTimeout(() => setLocked(false), 1700)}
-        />
-      </div>
+          )}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={(e) => { onAddImages(e.target.files); e.target.value = ""; }}
+            style={{ display: "none" }}
+          />
+        </div>
+      </RevealItem>
+      <RevealItem once>
+        <div ref={slideWrapRef} style={{ width: "100%" }}>
+          <SlideCommit
+            className="slide-commit--save"
+            label="Slide to save"
+            doneLabel="Saved"
+            errorLabel="Save failed"
+            width={slideW}
+            height={56}
+            radius={10}
+            trackColor="#1c1c1c"
+            handleColor="#ffffff"
+            successColor={C.btnAccent}
+            dangerColor={C.rustRed}
+            disabled={!canSave && !locked}
+            onConfirm={async () => {
+              setLocked(true);
+              try { await handleSave(); } catch (e) { setLocked(false); throw e; }
+            }}
+            onDone={() => setTimeout(() => setLocked(false), 1700)}
+          />
+        </div>
+      </RevealItem>
           </div>
   );
 }
