@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "./firebase";
 import { loadUserData, saveUserData } from "./store";
@@ -18,6 +17,7 @@ import MobileTopbar from "./components/layout/MobileTopbar.jsx";
 import PerfMarquee from "./components/layout/PerfMarquee.jsx";
 import MobileDockNav from "./components/nav/MobileDockNav.jsx";
 import PeriodFilterBar from "./components/common/PeriodFilterBar.jsx";
+import PeriodBarSlot from "./components/common/PeriodBarSlot.jsx";
 import Footer from "./components/layout/Footer.jsx";
 import OrientationGuard from "./components/layout/OrientationGuard.jsx";
 import LoginModal from "./components/common/LoginModal.jsx";
@@ -209,29 +209,10 @@ function RJournal({ user }) {
           <PerfMarquee stats={stats} />
 
 
-          {/* Filter periode: muncul/hilang dengan animasi hanya saat masuk atau keluar
-              dari Log Trade. History <-> Dashboard tetap satu elemen, tanpa animasi. */}
-          <AnimatePresence initial={false}>
-            {(tab === "journal" || tab === "dashboard") && (
-              <motion.div
-                key="period-bar"
-                style={{ flexShrink: 0, overflow: "hidden" }}
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1, transitionEnd: { overflow: "visible" } }}
-                exit={{ height: 0, opacity: 0, overflow: "hidden" }}
-                transition={{ duration: 0.34, ease: [0.2, 0.8, 0.2, 1] }}
-              >
-                <motion.div
-                  initial={{ y: -16, scale: 0.92 }}
-                  animate={{ y: 0, scale: 1 }}
-                  exit={{ y: -16, scale: 0.92, transition: { duration: 0.18, ease: "easeIn" } }}
-                  transition={{ type: "spring", stiffness: 420, damping: 26 }}
-                >
-                  <PeriodFilterBar period={period} setPeriod={setPeriod} />
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {/* Filter periode: animasi muncul/hilang hanya saat masuk atau keluar dari Log Trade. */}
+          <PeriodBarSlot show={tab === "journal" || tab === "dashboard"}>
+            <PeriodFilterBar period={period} setPeriod={setPeriod} />
+          </PeriodBarSlot>
 
           <div className="main-area" style={{ overflowX: "hidden" }}>
             <div className="main-area-inner">
