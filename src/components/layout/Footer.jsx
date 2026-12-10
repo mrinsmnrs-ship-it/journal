@@ -18,9 +18,8 @@ export default function Footer() {
         color: C.faint,
         opacity: 0.5,
         fontFamily: SANS,
-        flexShrink: 0,
-        marginTop: -6,
-        padding: "0 0 calc(8px + env(safe-area-inset-bottom, 0px))",
+        marginTop: 24,
+        padding: "0 0 4px",
       }}
     >
       <span>&copy; {year} SSSS. All rights reserved.</span>
