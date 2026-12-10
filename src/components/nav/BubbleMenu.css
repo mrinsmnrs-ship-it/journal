@@ -21,8 +21,8 @@
 .bm-overlay.bm-out { animation: bm-fade-out 0.14s ease-in both; pointer-events: none; }
 
 .bm-pill {
-  width: 200px; height: 46px; flex-shrink: 0; border: none; border-radius: 8px;
-  background: #fff; color: #111; cursor: pointer; font-size: 1.05rem; font-weight: 600;
+  width: 200px; height: 46px; flex-shrink: 0; border: 1px solid #333; border-radius: 8px;
+  background: #1c1c1c; color: #eaeaea; cursor: pointer; font-size: 1.05rem; font-weight: 600;
   transform-origin: right top; will-change: transform, opacity;
   transition: scale 0.15s ease;
 }
@@ -35,7 +35,7 @@
 .bm-out .bm-pill { animation: bm-pill-out 0.12s ease-in forwards; }
 
 .bm-label { display: inline-block; line-height: 1.2; }
-.bm-pill[aria-current="page"] { background: #044df5; color: #fff; }
+.bm-pill[aria-current="page"] { background: #eaeaea; color: #131313; border-color: #eaeaea; }
 
 @keyframes bm-fade-in  { from { opacity: 0; } to { opacity: 1; } }
 @keyframes bm-fade-out { from { opacity: 1; } to { opacity: 0; } }
@@ -44,9 +44,10 @@
 
 @media (hover: hover) {
   .bm-pill:hover { scale: 1.04; }
+  .bm-pill:not([aria-current="page"]):hover { background: #242424; }
 }
 .bm-pill:active { scale: 0.96; }
-.bm-toggle:focus-visible, .bm-pill:focus-visible { outline: 2px solid #044df5; outline-offset: 3px; }
+.bm-toggle:focus-visible, .bm-pill:focus-visible { outline: 2px solid #eaeaea; outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
   .bm-overlay, .bm-pill { animation-duration: 1ms !important; animation-delay: 0ms !important; }
