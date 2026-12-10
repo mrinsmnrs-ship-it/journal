@@ -12,8 +12,8 @@ import { PencilLine, BookOpen, LayoutDashboard } from "lucide-react";
 export const SHADOW_DARK = {
   shadowCard: "none",
   shadowRaised: "none",
-  shadowPopover: "0 8px 24px rgba(0,0,0,0.85)",
-  shadowModal: "0 8px 24px rgba(0,0,0,0.55)",
+  shadowPopover: "none",
+  shadowModal: "none",
 };
 
 // Single theme now — neutral dark (#131313 base, true grays with no
