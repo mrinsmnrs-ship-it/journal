@@ -14,15 +14,15 @@ const CSS = `
   .pbar-slot--leaving { height: 0; }
   .pbar-slot--leaving .pbar-body { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; }
   .pbar-body { transform-origin: 50% 0; backface-visibility: hidden; }
-  .pbar-body--in { animation: pbar-in 460ms both; }
+  .pbar-body--in { animation: pbar-in 380ms both; }
   .pbar-body--out { animation: pbar-out 200ms cubic-bezier(.4, 0, 1, 1) both; }
   @keyframes pbar-in {
-    0%   { opacity: 0; transform: translate3d(0, -6px, 0) scale(.92); animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
-    60%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1.012); animation-timing-function: ease-in-out; }
+    0%   { opacity: 0; transform: translate3d(0, -4px, 0) scale(.96); animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+    60%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1.006); animation-timing-function: ease-in-out; }
     100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
   }
   @keyframes pbar-out {
-    to { opacity: 0; transform: translate3d(0, -6px, 0) scale(.92); }
+    to { opacity: 0; transform: translate3d(0, -4px, 0) scale(.96); }
   }
   @media (prefers-reduced-motion: reduce) {
     .pbar-body--in, .pbar-body--out { animation-duration: 1ms; }
