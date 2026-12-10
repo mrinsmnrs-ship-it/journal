@@ -87,7 +87,7 @@ export default function ResetModal({ open, email, onClose, onReset }) {
           <style>{`
             .reset-input::placeholder { color: ${C.faint}; }
             .reset-input { outline: none; box-shadow: none; transition: border-color .12s ease, box-shadow .12s ease; }
-            .reset-input:focus { border-color: ${C.clay} !important; box-shadow: 0 0 0 3px ${C.clayWash}; }
+            .reset-input:focus { border-color: ${C.clay} !important; }
             .reset-input:-webkit-autofill { -webkit-text-fill-color: ${C.ink}; -webkit-box-shadow: 0 0 0 100px #1a1a1a inset; }
           `}</style>
 
