@@ -7,7 +7,8 @@ import React, { useEffect, useRef } from "react";
 const SPRING =
   "linear(0, 0.0603, 0.2033, 0.3821, 0.5633, 0.7258, 0.8584, 0.9574, 1.0242, 1.0634, 1.0809, 1.0828, 1.0747, 1.0613, 1.046, 1.0313, 1.0186, 1.0085, 1.0012, 0.9965, 0.994, 0.9931, 0.9933, 0.9941, 0.9953, 0.9966, 0.9978, 0.9988, 1)";
 
-export default function RevealItem({ children, index = 0 }) {
+// once: cukup muncul sekali, tidak menghilang lagi saat di-scroll (dipakai di form).
+export default function RevealItem({ children, once = false }) {
   const boxRef = useRef(null);
   const innerRef = useRef(null);
 
@@ -30,12 +31,15 @@ export default function RevealItem({ children, index = 0 }) {
     // Yang diamati kotak luar (tidak ikut bergerak) supaya tidak berkedip.
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const delay = first ? Math.min(index, 6) * 0.05 : 0;
+        // Saat pertama muncul, jeda mengikuti posisi: yang atas duluan.
+        const top = entry.boundingClientRect.top - (entry.rootBounds?.top ?? 0);
+        const delay = first ? Math.min(Math.max(top, 0) / 80, 6) * 0.05 : 0;
         first = false;
         inner.style.transition = `transform 620ms ${ease} ${delay}s, opacity 300ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}s`;
         if (entry.intersectionRatio >= 0.35) {
           inner.style.transform = "";
           inner.style.opacity = "";
+          if (once) observer.disconnect();
         } else {
           const above = entry.rootBounds && entry.boundingClientRect.top < entry.rootBounds.top;
           hide(above ? -12 : 12);
@@ -48,7 +52,7 @@ export default function RevealItem({ children, index = 0 }) {
   }, []);
 
   return (
-    <div ref={boxRef}>
+    <div ref={boxRef} style={{ minWidth: 0 }}>
       <div ref={innerRef}>{children}</div>
     </div>
   );
