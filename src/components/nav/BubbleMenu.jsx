@@ -7,7 +7,7 @@ import "./BubbleMenu.css";
 const STAGGER = 0.12;
 const DURATION = 0.5;
 
-export default function BubbleMenu({ items, activeKey, onSelect }) {
+export default function BubbleMenu({ items, activeKey, onSelect, actions = [] }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const toggleRef = useRef(null);
@@ -84,6 +84,16 @@ export default function BubbleMenu({ items, activeKey, onSelect }) {
               onClick={() => { onSelect(item.key); setOpen(false); }}
             >
               <span className="bm-label">{item.label}</span>
+            </button>
+          ))}
+          {actions.map((a) => (
+            <button
+              key={a.key}
+              type="button"
+              className="bm-pill"
+              onClick={() => { setOpen(false); a.onClick?.(); }}
+            >
+              <span className="bm-label">{a.label}</span>
             </button>
           ))}
         </nav>,
