@@ -7,6 +7,7 @@
 // Pakai stacked=true untuk field yang butuh satu baris penuh (mis. Notes).
 // ============================================================================
 import { useTheme, LABEL_FONT } from "../../theme/tokens.js";
+import RevealItem from "../RevealItem.jsx";
 
 export default function Field({ label, children, stacked = false }) {
   const C = useTheme();
@@ -18,17 +19,21 @@ export default function Field({ label, children, stacked = false }) {
 
   if (stacked) {
     return (
-      <div style={{ marginTop: 18 }}>
-        <div style={labelStyle}>{label}</div>
-        {children}
-      </div>
+      <RevealItem once>
+        <div style={{ marginTop: 18 }}>
+          <div style={labelStyle}>{label}</div>
+          {children}
+        </div>
+      </RevealItem>
     );
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-      <div style={labelStyle}>{label}</div>
-      {children}
-    </div>
+    <RevealItem once>
+      <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+        <div style={labelStyle}>{label}</div>
+        {children}
+      </div>
+    </RevealItem>
   );
 }
