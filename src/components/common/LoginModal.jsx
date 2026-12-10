@@ -1,19 +1,24 @@
 // Halaman Sign in / Sign up layar penuh (menggantikan popup login lama).
 // Nama file & props (open, onClose) tetap sama, jadi App.jsx tidak perlu diubah.
+// Mendukung email + password, Google, dan Apple (lihat AuthParts.jsx).
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Mail, Lock, ShieldCheck } from "lucide-react";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
+  signInWithPopup,
+  signInWithRedirect,
 } from "firebase/auth";
 import { auth } from "../../firebase.js";
 import { useTheme, SANS } from "../../theme/tokens.js";
-
-const RADIUS = 12;                       // sudut kolom & tombol (rounded, bukan pill)
-const FIELD_BG = "rgba(255,255,255,0.04)";
+import BrandMark from "../../BrandMark.jsx";
+import {
+  RADIUS, TRACK, PROVIDERS, ProviderLogo, Spinner, authCss,
+  SILENT_SOCIAL_ERRORS, socialError,
+} from "./AuthParts.jsx";
 
 function friendlyError(code) {
   switch (code) {
@@ -24,6 +29,8 @@ function friendlyError(code) {
     case "auth/email-already-in-use": return "An account already exists with that email. Try signing in instead.";
     case "auth/weak-password": return "Password should be at least 6 characters.";
     case "auth/too-many-requests": return "Too many attempts. Please wait a bit and try again.";
+    case "auth/network-request-failed": return "Network error. Check your connection and try again.";
+    case "auth/user-disabled": return "This account has been disabled.";
     default: return "Something went wrong. Please try again.";
   }
 }
@@ -37,6 +44,7 @@ export default function LoginModal({ open, onClose }) {
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
+  const [socialBusy, setSocialBusy] = useState(""); // "google" | "apple" | ""
 
   useEffect(() => {
     if (!open) return;
@@ -52,11 +60,14 @@ export default function LoginModal({ open, onClose }) {
 
   // Bersihkan isian tiap kali halaman dibuka lagi.
   useEffect(() => {
-    if (open) { setPassword(""); setShowPw(false); setError(""); setInfo(""); setBusy(false); }
+    if (open) { setPassword(""); setShowPw(false); setError(""); setInfo(""); setBusy(false); setSocialBusy(""); }
   }, [open]);
+
+  const anyBusy = busy || !!socialBusy;
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (anyBusy) return;
     setError(""); setInfo("");
     if (!email.trim() || !password) {
       setError("Please enter both email and password.");
@@ -71,6 +82,28 @@ export default function LoginModal({ open, onClose }) {
       setError(friendlyError(err.code));
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handleSocial(key) {
+    if (anyBusy) return;
+    setError(""); setInfo("");
+    setSocialBusy(key);
+    const { label, make } = PROVIDERS[key];
+    const provider = make();
+    try {
+      await signInWithPopup(auth, provider);
+      onClose();
+    } catch (err) {
+      if (err.code === "auth/popup-blocked") {
+        // Browser memblokir popup (umum di HP): pindah ke mode redirect.
+        try { await signInWithRedirect(auth, provider); return; }
+        catch (err2) { setError(socialError(err2.code, label)); }
+      } else if (!SILENT_SOCIAL_ERRORS.includes(err.code)) {
+        setError(socialError(err.code, label));
+      }
+    } finally {
+      setSocialBusy("");
     }
   }
 
@@ -93,18 +126,26 @@ export default function LoginModal({ open, onClose }) {
     setError(""); setInfo("");
   }
 
+  const isLogin = mode === "login";
+
+  const label = { fontSize: 12, fontWeight: 600, color: C.muted, marginBottom: 7, letterSpacing: "0.01em" };
   const field = {
-    width: "100%", boxSizing: "border-box", height: 54,
-    background: FIELD_BG, border: `1px solid ${error ? C.rustRed : C.line}`,
-    borderRadius: RADIUS, padding: "0 16px", color: C.ink,
+    width: "100%", boxSizing: "border-box", height: 52,
+    background: TRACK, border: `1px solid ${error ? C.rustRed : C.line}`,
+    borderRadius: RADIUS, padding: "0 16px 0 46px", color: C.ink,
     fontFamily: SANS, fontSize: 16,
   };
-  const link = {
-    background: "transparent", border: "none", padding: "0 0 1px", cursor: "pointer",
-    color: C.ink, fontFamily: SANS, fontSize: 15, fontWeight: 500,
-    borderBottom: `1px solid ${C.line}`,
+  const leadIcon = { position: "absolute", left: 16, top: "50%", transform: "translateY(-50%)", color: C.faint, pointerEvents: "none" };
+  const socialBtn = {
+    width: "100%", height: 52, borderRadius: RADIUS, border: `1px solid ${C.line}`,
+    background: TRACK, color: C.ink, fontFamily: SANS, fontWeight: 600, fontSize: 15.5,
+    display: "flex", alignItems: "center", justifyContent: "center", gap: 12,
+    cursor: "pointer", padding: 0,
   };
-  const isLogin = mode === "login";
+  const link = {
+    background: "transparent", border: "none", padding: 0, cursor: "pointer",
+    color: C.ink, fontFamily: SANS, fontSize: 14.5, fontWeight: 600,
+  };
 
   const content = (
     <AnimatePresence>
@@ -120,92 +161,132 @@ export default function LoginModal({ open, onClose }) {
             fontFamily: SANS, overflowY: "auto", WebkitOverflowScrolling: "touch",
           }}
         >
-          <style>{`
-            .auth-input::placeholder { color: ${C.faint}; }
-            .auth-input { outline: none; box-shadow: none; transition: border-color .12s ease, box-shadow .12s ease; }
-            .auth-input:focus { border-color: ${C.clay} !important; }
-            .auth-input:-webkit-autofill { -webkit-text-fill-color: ${C.ink}; -webkit-box-shadow: 0 0 0 100px #1a1a1a inset; }
-          `}</style>
+          <style>{authCss(C)}</style>
 
-          <div style={{ maxWidth: 420, margin: "0 auto", padding: "20px 24px 40px", minHeight: "100%", boxSizing: "border-box" }}>
-            <button
-              type="button" onClick={onClose} aria-label="Back"
-              style={{
-                width: 42, height: 42, display: "flex", alignItems: "center", justifyContent: "center",
-                background: FIELD_BG, border: `1px solid ${C.line}`, borderRadius: RADIUS,
-                color: C.ink, cursor: "pointer", padding: 0,
-              }}
-            >
-              <ArrowLeft size={20} />
-            </button>
+          <div style={{ maxWidth: 420, margin: "0 auto", padding: "20px 24px 32px", minHeight: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <button
+                type="button" onClick={onClose} aria-label="Back" className="auth-btn auth-secondary"
+                style={{
+                  width: 42, height: 42, display: "flex", alignItems: "center", justifyContent: "center",
+                  background: TRACK, border: `1px solid ${C.line}`, borderRadius: RADIUS,
+                  color: C.ink, cursor: "pointer", padding: 0,
+                }}
+              >
+                <ArrowLeft size={20} />
+              </button>
+              <BrandMark style={{ width: 38, color: C.ink }} />
+            </div>
 
-            <h1 style={{ fontSize: 38, fontWeight: 700, margin: "44px 0 6px", letterSpacing: "-0.02em" }}>
-              {isLogin ? "Sign in" : "Sign up"}
+            <h1 style={{ fontSize: 34, fontWeight: 700, margin: "40px 0 8px", letterSpacing: "-0.02em", lineHeight: 1.15 }}>
+              {isLogin ? "Welcome back" : "Create your account"}
             </h1>
-            <div style={{ fontSize: 15, color: C.muted, marginBottom: 32 }}>
-              {isLogin ? "Sign in to sync your trades." : "Create an account to get started."}
+            <div style={{ fontSize: 15, color: C.muted, marginBottom: 28, lineHeight: 1.5 }}>
+              {isLogin ? "Sign in to sync and review your trades." : "Start journaling and keep your trades synced across devices."}
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {Object.keys(PROVIDERS).map((key) => (
+                <button
+                  key={key} type="button" className="auth-btn auth-secondary"
+                  onClick={() => handleSocial(key)} disabled={anyBusy}
+                  style={{ ...socialBtn, opacity: anyBusy && socialBusy !== key ? 0.5 : 1 }}
+                >
+                  {socialBusy === key ? <Spinner /> : <ProviderLogo name={key} />}
+                  <span>{socialBusy === key ? "Connecting..." : `Continue with ${PROVIDERS[key].label}`}</span>
+                </button>
+              ))}
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 14, margin: "26px 0" }} aria-hidden="true">
+              <div style={{ flex: 1, height: 1, background: C.line }} />
+              <span style={{ fontSize: 12, color: C.faint, fontWeight: 600, letterSpacing: "0.06em" }}>OR</span>
+              <div style={{ flex: 1, height: 1, background: C.line }} />
             </div>
 
             <form onSubmit={handleSubmit} noValidate>
-              <input
-                type="email" className="auth-input" value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email" autoComplete="email" style={{ ...field, marginBottom: 14 }}
-              />
-
-              <div style={{ position: "relative", marginBottom: 16 }}>
-                <input
-                  type={showPw ? "text" : "password"} className="auth-input" value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password" autoComplete={isLogin ? "current-password" : "new-password"}
-                  style={{ ...field, paddingRight: 52 }}
-                />
-                <button
-                  type="button" onClick={() => setShowPw((v) => !v)}
-                  aria-label={showPw ? "Hide password" : "Show password"}
-                  style={{
-                    position: "absolute", right: 6, top: 6, width: 42, height: 42,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    background: "transparent", border: "none", color: C.muted, cursor: "pointer", padding: 0,
-                  }}
-                >
-                  {showPw ? <Eye size={20} /> : <EyeOff size={20} />}
-                </button>
+              <div style={{ marginBottom: 16 }}>
+                <div style={label}>Email</div>
+                <div style={{ position: "relative" }}>
+                  <Mail size={18} style={leadIcon} />
+                  <input
+                    type="email" name="email" className="auth-input" value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com" autoComplete="email" style={field}
+                  />
+                </div>
               </div>
 
-              {error && (
-                <div style={{ background: C.rustWash, color: C.rustRed, borderRadius: RADIUS, padding: "11px 14px", fontSize: 13.5, marginBottom: 16 }}>
-                  {error}
+              <div style={{ marginBottom: 18 }}>
+                <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
+                  <div style={label}>Password</div>
+                  {isLogin && (
+                    <button type="button" onClick={handleForgotPassword} className="auth-link" style={{ ...link, fontSize: 12.5, color: C.muted, marginBottom: 7 }}>
+                      Forgot password?
+                    </button>
+                  )}
                 </div>
-              )}
-              {info && (
-                <div style={{ background: C.sageWash, color: C.sage, borderRadius: RADIUS, padding: "11px 14px", fontSize: 13.5, marginBottom: 16 }}>
-                  {info}
+                <div style={{ position: "relative" }}>
+                  <Lock size={18} style={leadIcon} />
+                  <input
+                    type={showPw ? "text" : "password"} name="password" className="auth-input" value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={isLogin ? "Your password" : "At least 6 characters"}
+                    autoComplete={isLogin ? "current-password" : "new-password"}
+                    style={{ ...field, paddingRight: 52 }}
+                  />
+                  <button
+                    type="button" onClick={() => setShowPw((v) => !v)}
+                    aria-label={showPw ? "Hide password" : "Show password"}
+                    style={{
+                      position: "absolute", right: 5, top: 5, width: 42, height: 42,
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      background: "transparent", border: "none", color: C.muted, cursor: "pointer", padding: 0,
+                    }}
+                  >
+                    {showPw ? <Eye size={19} /> : <EyeOff size={19} />}
+                  </button>
                 </div>
-              )}
+              </div>
+
+              <div aria-live="polite">
+                {error && (
+                  <div style={{ background: C.rustWash, color: C.rustRed, borderRadius: RADIUS, padding: "11px 14px", fontSize: 13.5, marginBottom: 16, lineHeight: 1.45 }}>
+                    {error}
+                  </div>
+                )}
+                {info && (
+                  <div style={{ background: C.sageWash, color: C.sage, borderRadius: RADIUS, padding: "11px 14px", fontSize: 13.5, marginBottom: 16, lineHeight: 1.45 }}>
+                    {info}
+                  </div>
+                )}
+              </div>
 
               <button
-                type="submit" disabled={busy}
+                type="submit" disabled={anyBusy} className="auth-btn auth-primary"
                 style={{
-                  width: "100%", height: 54, borderRadius: RADIUS, border: "none",
-                  background: C.btnAccent, color: "#fff", fontFamily: SANS, fontWeight: 700, fontSize: 16,
-                  cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1,
+                  width: "100%", height: 52, borderRadius: RADIUS, border: "none",
+                  background: C.ink, color: C.bg, fontFamily: SANS, fontWeight: 700, fontSize: 16,
+                  display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
+                  cursor: anyBusy ? "not-allowed" : "pointer", opacity: anyBusy ? 0.6 : 1,
                 }}
               >
-                {busy ? "Please wait..." : isLogin ? "Sign in" : "Sign up"}
+                {busy && <Spinner />}
+                {busy ? "Please wait..." : isLogin ? "Sign in" : "Create account"}
               </button>
             </form>
 
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18, marginTop: 28 }}>
-              {isLogin && (
-                <button type="button" onClick={handleForgotPassword} style={link}>Forgot password?</button>
-              )}
-              <div style={{ fontSize: 15, color: C.muted }}>
-                {isLogin ? "No account? " : "Already have an account? "}
-                <button type="button" onClick={() => switchMode(isLogin ? "signup" : "login")} style={link}>
-                  {isLogin ? "Sign up" : "Sign in"}
-                </button>
-              </div>
+            <div style={{ textAlign: "center", marginTop: 24, fontSize: 14.5, color: C.muted }}>
+              {isLogin ? "Don't have an account? " : "Already have an account? "}
+              <button type="button" className="auth-link" onClick={() => switchMode(isLogin ? "signup" : "login")} style={link}>
+                {isLogin ? "Sign up" : "Sign in"}
+              </button>
+            </div>
+
+            <div style={{ flex: 1, minHeight: 28 }} />
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 7, fontSize: 12, color: C.faint }}>
+              <ShieldCheck size={14} />
+              <span>Secured by Firebase Authentication</span>
             </div>
           </div>
         </motion.div>
