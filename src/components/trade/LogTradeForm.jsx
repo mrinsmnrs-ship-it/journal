@@ -1,11 +1,12 @@
 // src/components/trade/LogTradeForm.jsx
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Plus, X, Lock } from "lucide-react";
 import { useTheme, SANS } from "../../theme/tokens.js";
 import Field from "../common/Field.jsx";
 import RubberSegment from "../RubberSegment.jsx";
 import ScrubField from "../ScrubField.jsx";
 import { todayISO } from "../../utils/date.js";
+import SlideCommit from "../SlideCommit.jsx";
 import RiskRPanel from "./RiskRPanel.jsx";
 import "./controls.css";
 
@@ -28,6 +29,20 @@ function parseDate(iso) {
 export default function LogTradeForm({ account, form, updateForm, toggleEmotion, handleSave, canSave, onAddImages, onRemoveImage, imageUploading, isLoggedIn = true, onRequestLogin }) {
   const C = useTheme();
   const fileInputRef = useRef(null);
+
+  // Lebar tombol slide mengikuti lebar form (SlideCommit butuh angka px).
+  const slideWrapRef = useRef(null);
+  const [slideW, setSlideW] = useState(320);
+  useEffect(() => {
+    const el = slideWrapRef.current;
+    if (!el) return;
+    const measure = () => setSlideW(Math.max(200, Math.round(el.getBoundingClientRect().width)));
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isLoggedIn]);
 
   // Tanggal otomatis hari ini setiap hari baru / saat app dibuka.
   useEffect(() => {
@@ -212,21 +227,22 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
           style={{ display: "none" }}
         />
       </div>
-      <button
-        type="button"
-        onClick={handleSave}
-        disabled={!canSave}
-        style={{
-          width: "100%", padding: "16px 0", borderRadius: 0, border: "none",
-          background: canSave ? C.btnAccent : C.lineSoft,
-          color: canSave ? C.btnAccentTextActive : C.faint,
-          fontFamily: SANS, fontWeight: 700, fontSize: 17, cursor: canSave ? "pointer" : "not-allowed",
-          boxShadow: canSave ? C.shadowCard : "none",
-          transition: "background-color 0.15s ease, color 0.15s ease",
-        }}
-      >
-        Save Trade
-      </button>
+      <div ref={slideWrapRef} style={{ width: "100%" }}>
+        <SlideCommit
+          label="Slide to save"
+          doneLabel="Saved"
+          errorLabel="Save failed"
+          width={slideW}
+          height={56}
+          radius={0}
+          trackColor="#1c1c1c"
+          handleColor={C.btnAccent}
+          successColor={C.sage}
+          dangerColor={C.rustRed}
+          disabled={!canSave}
+          onConfirm={() => handleSave()}
+        />
+      </div>
           </div>
   );
 }
