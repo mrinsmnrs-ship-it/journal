@@ -25,14 +25,6 @@ export function getDesktopStyles(C, SANS) {
         overflow: hidden;
         transform: translateZ(0);
         background: ${C.bg};
-        box-shadow:
-          0 0.5px 1px rgba(0,0,0,0.05),
-          0 1px 2px rgba(0,0,0,0.05),
-          0 2px 4px rgba(0,0,0,0.05),
-          0 4px 8px rgba(0,0,0,0.05),
-          0 8px 16px rgba(0,0,0,0.05),
-          0 16px 32px rgba(0,0,0,0.05),
-          0 32px 64px rgba(0,0,0,0.05);
       }
       .app-root { height: 100% !important; }
       .orientation-lock-overlay { display: none !important; }
