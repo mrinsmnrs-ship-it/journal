@@ -246,7 +246,8 @@ const CardSwap = forwardRef(
         ty: 0,
         dragged: false,
         autoplay: s0.autoplay,
-        delay: s0.delay
+        delay: s0.delay,
+        waiting: false
       };
 
       const slot = (position, s) => {
@@ -654,28 +655,44 @@ const CardSwap = forwardRef(
         }
       };
 
+      deck.forEach(card => {
+        Object.assign(card, slot(card.pos, s0));
+      });
+      // Intro menunggu sampai tumpukan terlihat di layar.
       if (intro && !reduce) {
-        deck.forEach(card => {
-          card.from = 0;
-          card.hold = now + (card.pos * 70) / s0.speed;
-        });
-        stage.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
-      } else {
-        deck.forEach(card => {
-          Object.assign(card, slot(card.pos, s0));
-        });
+        state.waiting = true;
+        stage.style.opacity = '0';
       }
       fit();
       writeStage(s0);
       deck.forEach(card => write(card, s0));
       wake();
 
+      // Memakai Web Animations (bukan loop JavaScript) supaya tetap mulus
+      // walaupun halaman sedang sibuk. Kartu mekar dari posisi rapat.
+      const playIntro = () => {
+        const s = settingsRef.current;
+        const timing = { duration: 800, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+        stage.style.opacity = '';
+        stage.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease-out' });
+        deck.forEach(card => {
+          if (card.p >= s.visible) return;
+          const from = `translate3d(${(card.x * 0.2).toFixed(2)}px, ${(card.y * 0.2 + 24).toFixed(2)}px, ${card.z.toFixed(2)}px) rotate(0deg) skewY(${s.skew}deg)`;
+          card.el?.animate?.([{ transform: from }, { transform: card.el.style.transform }], timing);
+        });
+      };
+
       const resizeObserver = new ResizeObserver(fit);
       resizeObserver.observe(root);
       const intersectionObserver = new IntersectionObserver(entries => {
-        state.inView = entries[entries.length - 1]?.isIntersecting ?? true;
+        const entry = entries[entries.length - 1];
+        state.inView = entry?.isIntersecting ?? true;
+        if (state.waiting && entry?.intersectionRatio >= 0.3) {
+          state.waiting = false;
+          playIntro();
+        }
         schedule();
-      });
+      }, { threshold: [0, 0.3] });
       intersectionObserver.observe(root);
       root.addEventListener('pointermove', onMove);
       root.addEventListener('pointerleave', onLeave);
@@ -692,6 +709,7 @@ const CardSwap = forwardRef(
         state.queue.forEach(clearTimeout);
         resizeObserver.disconnect();
         intersectionObserver.disconnect();
+        stage.style.opacity = '';
         root.removeEventListener('pointermove', onMove);
         root.removeEventListener('pointerleave', onLeave);
         root.removeEventListener('pointerdown', onDown);
