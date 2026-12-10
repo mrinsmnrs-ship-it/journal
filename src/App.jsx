@@ -15,7 +15,7 @@ import { computeStats } from "./utils/stats.js";
 import DesktopTopbar from "./components/layout/DesktopTopbar.jsx";
 import MobileTopbar from "./components/layout/MobileTopbar.jsx";
 import PerfMarquee from "./components/layout/PerfMarquee.jsx";
-import MobileDockNav from "./components/nav/MobileDockNav.jsx";
+import BubbleMenu from "./components/nav/BubbleMenu.jsx";
 import PeriodFilterBar from "./components/common/PeriodFilterBar.jsx";
 import PeriodBarSlot from "./components/common/PeriodBarSlot.jsx";
 import Footer from "./components/layout/Footer.jsx";
@@ -203,7 +203,7 @@ function RJournal({ user }) {
             onOpenLogin={openLogin}
           />
 
-          <MobileTopbar onSwitchAccount={() => loaded && setShowReset(true)} onLogout={handleLogout} isLoggedIn={!!user} onOpenLogin={openLogin} />
+          <MobileTopbar onSwitchAccount={() => loaded && setShowReset(true)} onLogout={handleLogout} isLoggedIn={!!user} onOpenLogin={openLogin} menu={<BubbleMenu items={NAV} activeKey={tab} onSelect={changeTab} />} />
 
           <PerfMarquee stats={stats} />
 
@@ -232,15 +232,6 @@ function RJournal({ user }) {
             </div>
           </div>
         </div>
-
-        <MobileDockNav
-          items={NAV}
-          activeKey={tab}
-          onSelect={changeTab}
-          registerItemRef={(key, el) => { navRefs.current[key] = el; }}
-          indicator={navIndicator}
-          accentColor={C.btnAccent}
-        />
 
         <Footer />
 
