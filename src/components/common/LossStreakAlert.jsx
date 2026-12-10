@@ -8,6 +8,25 @@ import { motion, AnimatePresence } from "motion/react";
 import { useTheme, SANS } from "../../theme/tokens.js";
 import { computeLossStreak } from "../../utils/stats.js";
 import { parseISO } from "../../utils/date.js";
+import StatusMark from "./StatusMark.jsx";
+
+// Status ikon per jenis notif. Ikon dimulai dari "pending" lalu berubah ke status
+// sebenarnya, supaya efek menggambar (putar / centang / silang) terlihat tiap notif muncul.
+const ICON_STATUS = { streak: "failed", dayloss: "running", daywin: "done", target: "done", month: "pending" };
+
+function AlertIcon({ status, color }) {
+  const [shown, setShown] = useState("pending");
+  useEffect(() => {
+    const id = setTimeout(() => setShown(status), 280);
+    return () => clearTimeout(id);
+  }, [status]);
+  return (
+    <StatusMark
+      status={shown} color={color} doneColor={color} errorColor={color}
+      size={18} strokeWidth={2} strike={false}
+    />
+  );
+}
 
 export default function LossStreakAlert({ trades }) {
   const C = useTheme();
@@ -75,7 +94,7 @@ export default function LossStreakAlert({ trades }) {
   // Selalu aktif, tanpa timer, jadi daftar notif tidak pernah kosong.
   const sign = profit > 0 ? "+" : "";
   items.push({
-    key: "month", color: "#44474D",
+    key: "month", color: C.faint,
     text: `This month: ${sign}${profit.toFixed(2)}%`,
     time: `${monthN} trade${monthN === 1 ? "" : "s"} · ${monthR > 0 ? "+" : ""}${monthR.toFixed(2)}R`,
   });
@@ -93,6 +112,7 @@ export default function LossStreakAlert({ trades }) {
       style={{
         position: "absolute", top: 0, left: 12, width: 252, maxWidth: "calc(100vw - 120px)", height: 42,
         overflow: "hidden", borderRadius: "0 0 8px 8px", boxShadow: C.shadowPopover, pointerEvents: "none",
+        background: "#1c1c1c", border: `1px solid ${C.line}`, borderTop: "none",
       }}
     >
       <AnimatePresence initial={false}>
@@ -103,14 +123,17 @@ export default function LossStreakAlert({ trades }) {
           exit={{ y: "-100%" }}
           transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
           style={{
-            position: "absolute", inset: 0, display: "flex", flexDirection: "column", justifyContent: "center",
-            textAlign: "center", whiteSpace: "nowrap", color: "#fff", background: item.color,
-            fontFamily: SANS, fontSize: 11, lineHeight: 1.4,
+            position: "absolute", inset: 0, display: "flex", alignItems: "center", gap: 10,
+            padding: "0 12px", whiteSpace: "nowrap", color: C.ink, background: "#1c1c1c",
+            fontFamily: SANS, fontSize: 11, lineHeight: 1.4, textAlign: "left",
           }}
         >
-          <div style={{ fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis" }}>{item.text}</div>
-          <div style={{ fontVariantNumeric: "tabular-nums" }}>
-            {item.time}{items.length > 1 ? `  ·  ${index + 1}/${items.length}` : ""}
+          <AlertIcon status={ICON_STATUS[item.key]} color={item.color} />
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div style={{ fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis" }}>{item.text}</div>
+            <div style={{ fontVariantNumeric: "tabular-nums", color: C.muted }}>
+              {item.time}{items.length > 1 ? `  ·  ${index + 1}/${items.length}` : ""}
+            </div>
           </div>
         </motion.div>
       </AnimatePresence>
