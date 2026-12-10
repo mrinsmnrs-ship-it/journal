@@ -27,6 +27,7 @@ import LossStreakAlert from "./components/common/LossStreakAlert.jsx";
 import LogTradeForm from "./components/trade/LogTradeForm.jsx";
 import JournalList from "./components/JournalList.jsx";
 import Dashboard from "./components/dashboard/Dashboard.jsx";
+import AnimatedContent from "./components/AnimatedContent.jsx";
 
 export default function App() {
   const [user, setUser] = useState(undefined);
@@ -42,6 +43,14 @@ export default function App() {
 
 function RJournal({ user }) {
   const [tab, setTab] = useState("log");
+  // Arah geser mengikuti urutan menu: ke kanan masuk dari kanan, ke kiri dari kiri.
+  const [slideBack, setSlideBack] = useState(false);
+  function changeTab(next) {
+    if (next === tab) return;
+    const order = NAV.map((n) => n.key);
+    setSlideBack(order.indexOf(next) < order.indexOf(tab));
+    setTab(next);
+  }
   const navRefs = useRef({});
   const [navIndicator, setNavIndicator] = useState({ left: 0, width: 0 });
   const [isDesktop, setIsDesktop] = useState(
@@ -206,14 +215,25 @@ function RJournal({ user }) {
             <div className="main-area-inner">
               {!loaded ? (
                 <LoadingScreen />
-              ) : tab === "log" ? (
-                <LogTradeForm form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
-              ) : tab === "journal" ? (
-                <JournalList trades={trades} onDelete={handleDelete} onGoLog={() => setTab("log")} period={period} />
-              ) : tab === "dashboard" ? (
-                <Dashboard trades={trades} period={period} />
               ) : (
-                <LogTradeForm form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
+                // key={tab}: animasi diputar ulang setiap ganti halaman.
+                <AnimatedContent
+                  key={tab}
+                  trigger="mount"
+                  direction="horizontal"
+                  reverse={slideBack}
+                  distance={48}
+                  scale={0.97}
+                  duration={0.55}
+                >
+                  {tab === "journal" ? (
+                    <JournalList trades={trades} onDelete={handleDelete} onGoLog={() => changeTab("log")} period={period} />
+                  ) : tab === "dashboard" ? (
+                    <Dashboard trades={trades} period={period} />
+                  ) : (
+                    <LogTradeForm form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
+                  )}
+                </AnimatedContent>
               )}
             </div>
           </div>
@@ -222,7 +242,7 @@ function RJournal({ user }) {
         <MobileDockNav
           items={NAV}
           activeKey={tab}
-          onSelect={setTab}
+          onSelect={changeTab}
           registerItemRef={(key, el) => { navRefs.current[key] = el; }}
           indicator={navIndicator}
           accentColor={C.btnAccent}
