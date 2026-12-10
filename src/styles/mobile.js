@@ -23,10 +23,13 @@ export function getMobileStyles(C) {
         overflow: hidden; white-space: nowrap;
         background: ${C.bg}; border-bottom: 1px solid ${C.line};
         padding: 6px 0;
+        contain: layout paint style;
       }
       .perf-marquee-track {
         display: inline-flex; width: max-content;
         animation: perf-marquee-scroll 32s linear infinite;
+        will-change: transform;
+        backface-visibility: hidden;
       }
       @keyframes perf-marquee-scroll {
         from { transform: translateX(0); }
