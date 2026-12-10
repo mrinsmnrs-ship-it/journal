@@ -178,166 +178,126 @@ const CAL_ROWS = 6;
 const CAL_CELLS = CAL_ROWS * 7;
 const calPad = (n) => String(n).padStart(2, "0");
 
-// Same slide variants DateField's popup uses when paging between months,
-// reused here so the inline calendar animates identically.
-const calSlideVariants = {
-  enter: (dir) => ({ x: dir > 0 ? "100%" : "-100%", opacity: 0 }),
-  center: { x: 0, opacity: 1 },
-  exit: (dir) => ({ x: dir > 0 ? "-100%" : "100%", opacity: 0 }),
-};
-
-// Month-grid trade calendar, styled like the DateField popup (chevron header,
-// weekday row, sliding day grid) but rendered inline in the dashboard flow
-// instead of as a portal/overlay. Always lays out a fixed 6-row/42-cell grid
-// (same as DateField) so cell size never shifts between months — a 4-week
-// February and a 6-week month occupy the same space. Days are colored
-// win/loss using the same ink (win) / faint (loss) pair TradeCard uses for
-// R numbers in History, rather than a red/green heatmap, and only days that
-// actually have trade data get a border/fill — empty days are just a number.
-function TradeCalendarMonth({ trades }) {
-  const C = useTheme();
-  const dailyMap = useMemo(() => computeDailyR(trades), [trades]);
-
-  // Default to the month of the most recent trade so the calendar opens
-  // somewhere with data, instead of always the current calendar month.
-  const initial = useMemo(() => {
-    if (!trades.length) return new Date();
-    let latest = parseISO(trades[0].date);
-    trades.forEach((t) => {
-      const d = parseISO(t.date);
-      if (d > latest) latest = d;
-    });
-    return latest;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const [viewYear, setViewYear] = useState(initial.getFullYear());
-  const [viewMonth, setViewMonth] = useState(initial.getMonth());
-  const [slideDir, setSlideDir] = useState(1);
-  const [folderOpen, setFolderOpen] = useState(false);
-
-  // Folder memuat 6 bulan (batas komponen): Jan-Jun atau Jul-Des, mengikuti bulan yang sedang dilihat.
-  const half = viewMonth < 6 ? 0 : 1;
-  const folderItems = useMemo(
-    () => CAL_MONTHS.slice(half * 6, half * 6 + 6).map((m) => ({ title: m })),
-    [half]
-  );
-  const FOLDER_SIZE = 1.1;
-
-  function pickMonth(index) {
-    const next = half * 6 + index;
-    setSlideDir(next >= viewMonth ? 1 : -1);
-    setViewMonth(next);
-    setFolderOpen(false);
-  }
-
-  const daysCount = new Date(viewYear, viewMonth + 1, 0).getDate();
-  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+// Kalender trade: sebuah folder biru. Tab = tahun, isinya 12 kertas (satu per bulan).
+// Tap folder untuk membuka, tap sebuah kertas untuk memperbesarnya dan melihat
+// kalender hariannya (hari menang / kalah diwarnai seperti sebelumnya).
+function MonthPaper({ year, month, dailyMap, C }) {
+  const u = (n) => `calc(${n}px * var(--folder-scale))`;
+  const daysCount = new Date(year, month + 1, 0).getDate();
+  const firstDay = new Date(year, month, 1).getDay();
   const cells = [
     ...Array(firstDay).fill(null),
     ...Array.from({ length: daysCount }, (_, i) => i + 1),
   ];
   while (cells.length < CAL_CELLS) cells.push(null);
 
-  function prevMonth() {
-    setSlideDir(-1);
-    if (viewMonth === 0) { setViewMonth(11); setViewYear((y) => y - 1); } else setViewMonth((m) => m - 1);
-  }
-  function nextMonth() {
-    setSlideDir(1);
-    if (viewMonth === 11) { setViewMonth(0); setViewYear((y) => y + 1); } else setViewMonth((m) => m + 1);
-  }
+  return (
+    <div
+      style={{
+        height: "100%", boxSizing: "border-box", padding: u(7), background: "#1c1c1c",
+        boxShadow: "inset 0 0 0 1px #3a3a3a", borderRadius: "inherit", fontFamily: SANS,
+        color: C.ink, display: "flex", flexDirection: "column",
+      }}
+    >
+      <div style={{ fontSize: u(14), fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.01em", marginBottom: u(3), whiteSpace: "nowrap" }}>
+        {CAL_MONTHS[month]}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: u(1.5), marginBottom: u(2) }}>
+        {CAL_WEEKDAYS.map((w, i) => (
+          <div key={i} style={{ textAlign: "center", fontSize: u(5.5), fontWeight: 600, color: C.muted, lineHeight: 1.4 }}>{w}</div>
+        ))}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: u(1.5) }}>
+        {cells.map((d, i) => {
+          if (!d) return <div key={i} style={{ aspectRatio: "1" }} />;
+          const iso = `${year}-${calPad(month + 1)}-${calPad(d)}`;
+          const data = dailyMap.get(iso);
+          let bg = "transparent";
+          let textColor = C.ink;
+          if (data && data.total > 0) { bg = C.ink; textColor = C.bg; }
+          else if (data && data.total < 0) { bg = C.faint; textColor = C.ink; }
+          else if (data) { bg = C.line; textColor = C.ink; }
+          return (
+            <div
+              key={i}
+              style={{
+                aspectRatio: "1", display: "flex", alignItems: "center", justifyContent: "center",
+                background: bg, borderRadius: u(2), color: textColor, fontSize: u(6.5), fontWeight: 500,
+              }}
+            >
+              {d}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
-  const navBtnStyle = { background: "transparent", border: "none", cursor: "pointer", color: C.inkSoft, padding: 4, display: "flex" };
+const FOLDER_SIZE = 1.3;
+
+function TradeCalendarMonth({ trades }) {
+  const C = useTheme();
+  const dailyMap = useMemo(() => computeDailyR(trades), [trades]);
+
+  const years = useMemo(() => {
+    const set = new Set([new Date().getFullYear()]);
+    trades.forEach((t) => set.add(parseISO(t.date).getFullYear()));
+    return Array.from(set).sort((a, b) => a - b);
+  }, [trades]);
+
+  // Buka di tahun trade terbaru supaya langsung ada isinya.
+  const [year, setYear] = useState(() => {
+    if (!trades.length) return new Date().getFullYear();
+    return Math.max(...trades.map((t) => parseISO(t.date).getFullYear()));
+  });
+
+  // Kertas urut Des -> Jan: kertas paling atas tumpukan = Desember, jadi di susunan terbuka
+  // Januari ada di kiri atas dan Desember di kanan bawah.
+  const items = useMemo(
+    () =>
+      Array.from({ length: 12 }, (_, i) => {
+        const month = 11 - i;
+        return {
+          title: CAL_MONTHS[month],
+          content: <MonthPaper year={year} month={month} dailyMap={dailyMap} C={C} />,
+        };
+      }),
+    [year, dailyMap, C]
+  );
+
+  const yearIndex = years.indexOf(year);
+  const navBtnStyle = (disabled) => ({
+    background: "transparent", border: "none", padding: 4, display: "flex",
+    cursor: disabled ? "default" : "pointer", color: C.inkSoft, opacity: disabled ? 0.3 : 1,
+  });
 
   return (
     <div>
-      {/* Folder putih: tab = tahun, isi = nama bulan. Tap folder untuk buka, tap bulan untuk pindah. */}
-      <div
-        style={{
-          display: "flex", justifyContent: "center",
-          paddingTop: folderOpen ? Math.round(135 * FOLDER_SIZE) : 0,
-          marginBottom: 18,
-          transition: "padding-top 0.4s cubic-bezier(0.23, 1, 0.32, 1)",
-        }}
-      >
+      <div style={{ position: "relative", display: "flex", justifyContent: "center", marginTop: 24 }}>
+        {years.length > 1 && (
+          <div style={{ position: "absolute", top: 0, left: 0, display: "flex", alignItems: "center", gap: 2, zIndex: 1 }}>
+            <button type="button" aria-label="Previous year" disabled={yearIndex <= 0} onClick={() => setYear(years[yearIndex - 1])} style={navBtnStyle(yearIndex <= 0)}>
+              <ChevronLeft size={18} />
+            </button>
+            <button type="button" aria-label="Next year" disabled={yearIndex >= years.length - 1} onClick={() => setYear(years[yearIndex + 1])} style={navBtnStyle(yearIndex >= years.length - 1)}>
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        )}
         <Folder
-          label={String(viewYear)}
-          items={folderItems}
-          color="#ffffff"
-          paperColor="#f4f4f5"
+          label={String(year)}
+          items={items}
+          color={C.btnAccent}
+          paperColor="#1c1c1c"
           tabPosition="right"
-          layout="stack"
+          layout="grid"
           size={FOLDER_SIZE}
-          open={folderOpen}
-          onOpenChange={setFolderOpen}
-          onItemClick={(_, index) => pickMonth(index)}
-          zoomOnClick={false}
           draggable={false}
           theme="dark"
         />
       </div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-        <button type="button" onClick={prevMonth} style={navBtnStyle} aria-label="Previous month">
-          <ChevronLeft size={18} />
-        </button>
-        <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 15, color: C.ink }}>{CAL_MONTHS[viewMonth]} {viewYear}</div>
-        <button type="button" onClick={nextMonth} style={navBtnStyle} aria-label="Next month">
-          <ChevronRight size={18} />
-        </button>
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
-        {CAL_WEEKDAYS.map((w, i) => (
-          <div key={i} style={{ aspectRatio: "1", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: SANS, fontSize: 11, fontWeight: 600, color: C.muted }}>{w}</div>
-        ))}
-      </div>
-      <div style={{ position: "relative", overflow: "hidden" }}>
-        <AnimatePresence initial={false} custom={slideDir} mode="popLayout">
-          <motion.div
-            key={`${viewYear}-${viewMonth}`}
-            custom={slideDir}
-            variants={calSlideVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            style={{
-              width: "100%",
-              display: "grid", gridTemplateColumns: "repeat(7, 1fr)",
-              gridAutoRows: "1fr", gridTemplateRows: `repeat(${CAL_ROWS}, 1fr)`,
-              gap: 4,
-            }}
-          >
-            {cells.map((d, i) => {
-              if (!d) return <div key={i} style={{ aspectRatio: "1" }} />;
-              const iso = `${viewYear}-${calPad(viewMonth + 1)}-${calPad(d)}`;
-              const data = dailyMap.get(iso);
-              let bg = "transparent";
-              let border = "1px solid transparent";
-              let textColor = C.ink;
-              if (data && data.total > 0) { bg = C.ink; border = `1px solid ${C.ink}`; textColor = C.bg; }
-              else if (data && data.total < 0) { bg = C.faint; border = `1px solid ${C.faint}`; textColor = C.ink; }
-              else if (data) { bg = C.lineSoft; border = `1px solid ${C.line}`; textColor = C.ink; }
-              const title = data
-                ? `${fmtDateDisplay(iso)} \u00b7 ${fmtR(data.total)} \u00b7 ${data.count} trade${data.count === 1 ? "" : "s"}`
-                : fmtDateDisplay(iso);
-              return (
-                <div
-                  key={i}
-                  title={title}
-                  style={{
-                    aspectRatio: "1", display: "flex", alignItems: "center", justifyContent: "center",
-                    background: bg, border, borderRadius: 0, color: textColor,
-                    fontFamily: SANS, fontSize: 12, fontWeight: 300,
-                  }}
-                >
-                  {d}
-                </div>
-              );
-            })}
-          </motion.div>
-        </AnimatePresence>
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, fontFamily: SANS, fontSize: 10.5, color: C.muted }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 22, fontFamily: SANS, fontSize: 10.5, color: C.muted }}>
         <div style={{ width: 12, height: 12, borderRadius: 0, background: C.faint, border: `1px solid ${C.faint}` }} />
         <span>Loss</span>
         <div style={{ width: 12, height: 12, borderRadius: 0, background: C.ink, border: `1px solid ${C.ink}`, marginLeft: 10 }} />
