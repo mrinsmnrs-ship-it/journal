@@ -7,7 +7,6 @@ import {
   ResponsiveContainer, AreaChart, Area, BarChart, Bar, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine,
 } from "recharts";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { SANS, SERIF, useTheme } from "../../theme/tokens.js";
 import { fmtR } from "../../utils/format.js";
@@ -16,7 +15,7 @@ import {
   computeEquityCurve, computeDailyR, computeSymbolStats, computeStats, computeLossStreak,
 } from "../../utils/stats.js";
 import CountUp from "../../CountUp.jsx";
-import Folder from "../Folder.jsx";
+import CardSwap, { Card } from "../CardSwap.jsx";
 
 // ---- Dashboard ----
 
@@ -174,57 +173,38 @@ function TradeRBarChart({ trades }) {
 
 const CAL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const CAL_WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
-const CAL_ROWS = 6;
-const CAL_CELLS = CAL_ROWS * 7;
 const calPad = (n) => String(n).padStart(2, "0");
 
-// Kalender trade: sebuah folder biru. Tab = tahun, isinya 12 kertas (satu per bulan).
-// Tap folder untuk membuka, tap sebuah kertas untuk memperbesarnya dan melihat
-// kalender hariannya (hari menang / kalah diwarnai seperti sebelumnya).
-function MonthPaper({ year, month, dailyMap, C }) {
-  const u = (n) => `calc(${n}px * var(--folder-scale))`;
+// Kalender trade: tumpukan 12 kartu (satu per bulan) memakai CardSwap.
+// Geser kartu ke samping atau tap kartu di belakang untuk ganti bulan.
+function MonthCard({ year, month, dailyMap, C }) {
   const daysCount = new Date(year, month + 1, 0).getDate();
   const firstDay = new Date(year, month, 1).getDay();
   const cells = [
     ...Array(firstDay).fill(null),
     ...Array.from({ length: daysCount }, (_, i) => i + 1),
   ];
-  while (cells.length < CAL_CELLS) cells.push(null);
+  while (cells.length % 7) cells.push(null);
 
   return (
-    <div
-      style={{
-        height: "100%", boxSizing: "border-box", padding: u(7), background: "#1c1c1c",
-        boxShadow: "inset 0 0 0 1px #3a3a3a", borderRadius: "inherit", fontFamily: SANS,
-        color: C.ink, display: "flex", flexDirection: "column",
-      }}
-    >
-      <div style={{ fontSize: u(14), fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.01em", marginBottom: u(3), whiteSpace: "nowrap" }}>
-        {CAL_MONTHS[month]}
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: u(1.5), marginBottom: u(2) }}>
+    <div style={{ height: "100%", boxSizing: "border-box", padding: 14, fontFamily: SANS, color: C.ink, display: "flex", flexDirection: "column" }}>
+      <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: "-0.01em", marginBottom: 10 }}>{CAL_MONTHS[month]}</div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 3, marginBottom: 4 }}>
         {CAL_WEEKDAYS.map((w, i) => (
-          <div key={i} style={{ textAlign: "center", fontSize: u(5.5), fontWeight: 600, color: C.muted, lineHeight: 1.4 }}>{w}</div>
+          <div key={i} style={{ textAlign: "center", fontSize: 10, fontWeight: 600, color: C.muted }}>{w}</div>
         ))}
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: u(1.5) }}>
+      <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gridAutoRows: "1fr", gap: 3 }}>
         {cells.map((d, i) => {
-          if (!d) return <div key={i} style={{ aspectRatio: "1" }} />;
-          const iso = `${year}-${calPad(month + 1)}-${calPad(d)}`;
-          const data = dailyMap.get(iso);
+          if (!d) return <div key={i} />;
+          const data = dailyMap.get(`${year}-${calPad(month + 1)}-${calPad(d)}`);
           let bg = "transparent";
           let textColor = C.ink;
           if (data && data.total > 0) { bg = C.ink; textColor = C.bg; }
           else if (data && data.total < 0) { bg = C.faint; textColor = C.ink; }
           else if (data) { bg = C.line; textColor = C.ink; }
           return (
-            <div
-              key={i}
-              style={{
-                aspectRatio: "1", display: "flex", alignItems: "center", justifyContent: "center",
-                background: bg, borderRadius: u(2), color: textColor, fontSize: u(6.5), fontWeight: 500,
-              }}
-            >
+            <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "center", background: bg, borderRadius: 4, color: textColor, fontSize: 11, fontWeight: 500 }}>
               {d}
             </div>
           );
@@ -234,75 +214,46 @@ function MonthPaper({ year, month, dailyMap, C }) {
   );
 }
 
-const FOLDER_SIZE = 1.3;
+// Bulan yang tampil paling depan: bulan trade terbaru di tahun itu.
+function latestMonth(trades, year) {
+  const months = trades.map((t) => parseISO(t.date)).filter((d) => d.getFullYear() === year).map((d) => d.getMonth());
+  if (months.length) return Math.max(...months);
+  const now = new Date();
+  return now.getFullYear() === year ? now.getMonth() : 0;
+}
 
+// Menampilkan tahun dari trade terbaru.
 function TradeCalendarMonth({ trades }) {
   const C = useTheme();
   const dailyMap = useMemo(() => computeDailyR(trades), [trades]);
+  const year = trades.length
+    ? Math.max(...trades.map((t) => parseISO(t.date).getFullYear()))
+    : new Date().getFullYear();
+  const [start] = useState(() => latestMonth(trades, year));
+  const months = Array.from({ length: 12 }, (_, i) => (start + i) % 12);
 
-  const years = useMemo(() => {
-    const set = new Set([new Date().getFullYear()]);
-    trades.forEach((t) => set.add(parseISO(t.date).getFullYear()));
-    return Array.from(set).sort((a, b) => a - b);
-  }, [trades]);
-
-  // Buka di tahun trade terbaru supaya langsung ada isinya.
-  const [year, setYear] = useState(() => {
-    if (!trades.length) return new Date().getFullYear();
-    return Math.max(...trades.map((t) => parseISO(t.date).getFullYear()));
-  });
-
-  // Kertas urut Des -> Jan: kertas paling atas tumpukan = Desember, jadi di susunan terbuka
-  // Januari ada di kiri atas dan Desember di kanan bawah.
-  const items = useMemo(
-    () =>
-      Array.from({ length: 12 }, (_, i) => {
-        const month = 11 - i;
-        return {
-          title: CAL_MONTHS[month],
-          content: <MonthPaper year={year} month={month} dailyMap={dailyMap} C={C} />,
-        };
-      }),
-    [year, dailyMap, C]
-  );
-
-  const yearIndex = years.indexOf(year);
-  const navBtnStyle = (disabled) => ({
-    background: "transparent", border: "none", padding: 4, display: "flex",
-    cursor: disabled ? "default" : "pointer", color: C.inkSoft, opacity: disabled ? 0.3 : 1,
-  });
-
+  // Margin negatif memangkas ruang kosong bawaan di sekeliling tumpukan kartu.
   return (
-    <div>
-      <div style={{ position: "relative", display: "flex", justifyContent: "center", marginTop: 24 }}>
-        {years.length > 1 && (
-          <div style={{ position: "absolute", top: 0, left: 0, display: "flex", alignItems: "center", gap: 2, zIndex: 1 }}>
-            <button type="button" aria-label="Previous year" disabled={yearIndex <= 0} onClick={() => setYear(years[yearIndex - 1])} style={navBtnStyle(yearIndex <= 0)}>
-              <ChevronLeft size={18} />
-            </button>
-            <button type="button" aria-label="Next year" disabled={yearIndex >= years.length - 1} onClick={() => setYear(years[yearIndex + 1])} style={navBtnStyle(yearIndex >= years.length - 1)}>
-              <ChevronRight size={18} />
-            </button>
-          </div>
-        )}
-        <Folder
-          label={String(year)}
-          items={items}
-          color={C.btnAccent}
-          paperColor="#1c1c1c"
-          tabPosition="right"
-          layout="grid"
-          size={FOLDER_SIZE}
-          draggable={false}
-          theme="dark"
-        />
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 22, fontFamily: SANS, fontSize: 10.5, color: C.muted }}>
-        <div style={{ width: 12, height: 12, borderRadius: 0, background: C.faint, border: `1px solid ${C.faint}` }} />
-        <span>Loss</span>
-        <div style={{ width: 12, height: 12, borderRadius: 0, background: C.ink, border: `1px solid ${C.ink}`, marginLeft: 10 }} />
-        <span>Win</span>
-      </div>
+    <div style={{ margin: "-42px 0 -34px" }}>
+      <CardSwap
+        width={240}
+        height={228}
+        cardDistance={22}
+        verticalDistance={26}
+        depth={60}
+        skewAmount={4}
+        visibleCards={4}
+        autoplay={false}
+        parallax={0.1}
+        hoverSpread={0.08}
+        cardRadius={16}
+      >
+        {months.map((month) => (
+          <Card key={month}>
+            <MonthCard year={year} month={month} dailyMap={dailyMap} C={C} />
+          </Card>
+        ))}
+      </CardSwap>
     </div>
   );
 }
@@ -418,7 +369,7 @@ export default function Dashboard({ trades, period, customRange }) {
               <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 20, letterSpacing: "-0.01em", color: C.ink }}>Trade Calendar</div>
               <div style={{ fontSize: 11, color: C.muted, marginTop: 3, marginBottom: 0 }}>Daily P&amp;L</div>
             </div>
-            <div style={{ width: "100%", background: C.paperSoftStat, borderBottom: `1px solid ${C.line}`, borderRadius: 0, padding: "16px 18px" }}>
+            <div style={{ width: "100%", background: C.paperSoftStat, borderRadius: 0, padding: "16px 18px" }}>
               <TradeCalendarMonth trades={trades} />
             </div>
           </div>
