@@ -1,15 +1,12 @@
 // src/components/layout/MobileTopbar.jsx
 import React from "react";
-import { useTheme } from "../../theme/tokens.js";
-import TopbarActions from "../common/TopbarActions.jsx";
 
-export default function MobileTopbar({ onLogout, isLoggedIn, onOpenLogin, onSwitchAccount, menu }) {
-  const C = useTheme();
+// Reset dan logout sekarang ada di dalam menu (BubbleMenu), jadi topbar cuma berisi tombol menu.
+export default function MobileTopbar({ menu }) {
   return (
     <div className="mobile-topbar">
       <span />
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <TopbarActions onSwitchAccount={onSwitchAccount} onLogout={onLogout} isLoggedIn={isLoggedIn} onOpenLogin={onOpenLogin} />
         {menu}
       </div>
     </div>
