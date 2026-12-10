@@ -57,10 +57,8 @@ function RJournal({ user }) {
     images: [],
   });
   const [imageUploading, setImageUploading] = useState(false);
-  const [dashboardPeriod, setDashboardPeriod] = useState("all");
-  const [dashboardCustomRange, setDashboardCustomRange] = useState({ from: "", to: "" });
-  const [journalPeriod, setJournalPeriod] = useState("all");
-  const [journalCustomRange, setJournalCustomRange] = useState({ from: "", to: "" });
+  // Satu periode untuk History dan Dashboard, jadi pilihan ikut berpindah antar halaman.
+  const [period, setPeriod] = useState("all");
   const [showLogin, setShowLogin] = useState(false);
   const openLogin = () => setShowLogin(true);
 
@@ -201,12 +199,7 @@ function RJournal({ user }) {
 
 
           {(tab === "journal" || tab === "dashboard") && (
-            <PeriodFilterBar
-              period={tab === "journal" ? journalPeriod : dashboardPeriod}
-              setPeriod={tab === "journal" ? setJournalPeriod : setDashboardPeriod}
-              customRange={tab === "journal" ? journalCustomRange : dashboardCustomRange}
-              setCustomRange={tab === "journal" ? setJournalCustomRange : setDashboardCustomRange}
-            />
+            <PeriodFilterBar period={period} setPeriod={setPeriod} />
           )}
 
           <div className="main-area" style={{ overflowX: "hidden" }}>
@@ -216,9 +209,9 @@ function RJournal({ user }) {
               ) : tab === "log" ? (
                 <LogTradeForm form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
               ) : tab === "journal" ? (
-                <JournalList trades={trades} onDelete={handleDelete} onGoLog={() => setTab("log")} period={journalPeriod} customRange={journalCustomRange} />
+                <JournalList trades={trades} onDelete={handleDelete} onGoLog={() => setTab("log")} period={period} />
               ) : tab === "dashboard" ? (
-                <Dashboard trades={trades} period={dashboardPeriod} customRange={dashboardCustomRange} />
+                <Dashboard trades={trades} period={period} />
               ) : (
                 <LogTradeForm form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
               )}
