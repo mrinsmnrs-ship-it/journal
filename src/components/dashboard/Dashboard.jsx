@@ -184,17 +184,18 @@ function MonthCard({ year, month, dailyMap, C }) {
     ...Array(firstDay).fill(null),
     ...Array.from({ length: daysCount }, (_, i) => i + 1),
   ];
-  while (cells.length % 7) cells.push(null);
+  // Selalu 6 baris supaya jarak antar angka sama di semua bulan.
+  while (cells.length < 42) cells.push(null);
 
   return (
     <div style={{ height: "100%", boxSizing: "border-box", padding: 14, fontFamily: SANS, color: C.ink, display: "flex", flexDirection: "column" }}>
       <div style={{ fontSize: 17, fontWeight: 700, letterSpacing: "-0.01em", marginBottom: 10 }}>{CAL_MONTHS[month]}</div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 3, marginBottom: 4 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 3, paddingBottom: 7, marginBottom: 6, borderBottom: `1px solid ${C.line}` }}>
         {CAL_WEEKDAYS.map((w, i) => (
           <div key={i} style={{ textAlign: "center", fontSize: 10, fontWeight: 600, color: C.muted }}>{w}</div>
         ))}
       </div>
-      <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gridAutoRows: "1fr", gap: 3 }}>
+      <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gridTemplateRows: "repeat(6, 1fr)", gap: 3 }}>
         {cells.map((d, i) => {
           if (!d) return <div key={i} />;
           const data = dailyMap.get(`${year}-${calPad(month + 1)}-${calPad(d)}`);
@@ -237,7 +238,7 @@ function TradeCalendarMonth({ trades }) {
     <div style={{ margin: "-42px 0 -34px" }}>
       <CardSwap
         width={240}
-        height={228}
+        height={252}
         cardDistance={22}
         verticalDistance={26}
         depth={60}
