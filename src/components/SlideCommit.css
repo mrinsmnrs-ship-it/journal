@@ -61,25 +61,20 @@
 .slide-commit__text {
   grid-area: 1 / 1;
   color: color-mix(in srgb, var(--sc-ink) 45%, transparent);
-  transition:
-    opacity 200ms ease,
-    filter 200ms ease;
+  transition: opacity 200ms ease;
 }
 
 .slide-commit__text--error {
   color: var(--sc-no);
   opacity: 0;
-  filter: blur(2px);
 }
 
 .slide-commit[data-phase='error'] .slide-commit__text--plain {
   opacity: 0;
-  filter: blur(2px);
 }
 
 .slide-commit[data-phase='error'] .slide-commit__text--error {
   opacity: 1;
-  filter: none;
 }
 
 .slide-commit__capsule {
@@ -107,7 +102,8 @@
 }
 
 .slide-commit__capsule:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--sc-track);
+  outline: 2px solid var(--sc-track);
+  outline-offset: -2px;
 }
 
 .slide-commit__content {
@@ -136,19 +132,6 @@
 .slide-commit__done svg,
 .slide-commit__spinner {
   display: block;
-}
-
-.slide-commit__arrow,
-.slide-commit__spin {
-  transition: filter 200ms ease;
-}
-
-.slide-commit[data-phase='pending'] .slide-commit__arrow {
-  filter: blur(2px);
-}
-
-.slide-commit:not([data-phase='pending']) .slide-commit__spin {
-  filter: blur(2px);
 }
 
 .slide-commit__spinner {
