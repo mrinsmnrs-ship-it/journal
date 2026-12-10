@@ -23,6 +23,7 @@ import OrientationGuard from "./components/layout/OrientationGuard.jsx";
 import LoginModal from "./components/common/LoginModal.jsx";
 import LoadingScreen from "./components/common/LoadingScreen.jsx";
 import ResetModal from "./components/common/ResetModal.jsx";
+import ConfirmModal from "./components/common/ConfirmModal.jsx";
 import LossStreakAlert from "./components/common/LossStreakAlert.jsx";
 
 import LogTradeForm from "./components/trade/LogTradeForm.jsx";
@@ -59,6 +60,7 @@ function RJournal({ user }) {
   const [trades, setTrades] = useState([]);
   const [emailConfig, setEmailConfig] = useState(null);
   const [showReset, setShowReset] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [form, setForm] = useState({
     date: todayISO(), symbol: "", direction: "", reason: "",
@@ -203,7 +205,23 @@ function RJournal({ user }) {
             onOpenLogin={openLogin}
           />
 
-          <MobileTopbar onSwitchAccount={() => loaded && setShowReset(true)} onLogout={handleLogout} isLoggedIn={!!user} onOpenLogin={openLogin} menu={<BubbleMenu items={NAV} activeKey={tab} onSelect={changeTab} />} />
+          <MobileTopbar
+            menu={
+              <BubbleMenu
+                items={NAV}
+                activeKey={tab}
+                onSelect={changeTab}
+                actions={
+                  user
+                    ? [
+                        { key: "reset", label: "Reset Journal", onClick: () => loaded && setShowReset(true) },
+                        { key: "logout", label: "Log Out", onClick: () => setShowLogoutConfirm(true) },
+                      ]
+                    : [{ key: "login", label: "Log In", onClick: openLogin }]
+                }
+              />
+            }
+          />
 
           <PerfMarquee stats={stats} />
 
@@ -229,11 +247,20 @@ function RJournal({ user }) {
                   )}
                 </div>
               )}
+              <Footer />
             </div>
           </div>
         </div>
 
-        <Footer />
+        <ConfirmModal
+          open={showLogoutConfirm}
+          onClose={() => setShowLogoutConfirm(false)}
+          onConfirm={handleLogout}
+          title="Log out?"
+          message="You'll need to log in again to keep tracking your trades."
+          confirmLabel="Yes, log out"
+          cancelLabel="Cancel"
+        />
 
         {user && (
           <ResetModal
