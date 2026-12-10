@@ -120,7 +120,6 @@ function RJournal({ user }) {
     setTrades(next);
     if (user) await saveUserData(user.uid, { trades: next });
     setForm({ date: todayISO(), symbol: "", direction: "", reason: "", riskPct: "", rActual: "", rules: "", emotion: "", notes: "", images: [] });
-    setTab("journal");
   }
   async function addImages(files) {
     if (!files || files.length === 0) return;
