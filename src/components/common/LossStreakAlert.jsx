@@ -110,9 +110,8 @@ export default function LossStreakAlert({ trades }) {
       animate={{ y: 0 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
       style={{
-        position: "absolute", top: 0, left: 12, width: 252, maxWidth: "calc(100vw - 120px)", height: 42,
-        overflow: "hidden", borderRadius: "0 0 8px 8px", boxShadow: C.shadowPopover, pointerEvents: "none",
-        background: "#1c1c1c", border: `1px solid ${C.line}`, borderTop: "none",
+        position: "absolute", top: 0, left: 12, right: 136, height: 60,
+        overflow: "hidden", pointerEvents: "none",
       }}
     >
       <AnimatePresence initial={false}>
@@ -123,14 +122,14 @@ export default function LossStreakAlert({ trades }) {
           exit={{ y: "-100%" }}
           transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
           style={{
-            position: "absolute", inset: 0, display: "flex", alignItems: "center", gap: 10,
-            padding: "0 12px", whiteSpace: "nowrap", color: C.ink, background: "#1c1c1c",
-            fontFamily: SANS, fontSize: 11, lineHeight: 1.4, textAlign: "left",
+            position: "absolute", inset: 0, display: "flex", alignItems: "center", gap: 8,
+            color: C.ink,
+            fontFamily: SANS, fontSize: 10, lineHeight: 1.35, textAlign: "left",
           }}
         >
           <AlertIcon status={ICON_STATUS[item.key]} color={item.color} />
           <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={{ fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis" }}>{item.text}</div>
+            <div style={{ fontWeight: 700 }}>{item.text}</div>
             <div style={{ fontVariantNumeric: "tabular-nums", color: C.muted }}>
               {item.time}{items.length > 1 ? `  ·  ${index + 1}/${items.length}` : ""}
             </div>
