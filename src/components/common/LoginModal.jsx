@@ -123,7 +123,7 @@ export default function LoginModal({ open, onClose }) {
           <style>{`
             .auth-input::placeholder { color: ${C.faint}; }
             .auth-input { outline: none; box-shadow: none; transition: border-color .12s ease, box-shadow .12s ease; }
-            .auth-input:focus { border-color: ${C.clay} !important; box-shadow: 0 0 0 3px ${C.clayWash}; }
+            .auth-input:focus { border-color: ${C.clay} !important; }
             .auth-input:-webkit-autofill { -webkit-text-fill-color: ${C.ink}; -webkit-box-shadow: 0 0 0 100px #1a1a1a inset; }
           `}</style>
 
