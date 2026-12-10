@@ -18,19 +18,18 @@ const THEMES = {
   dark: {
     '--swap-tile': '#1c1c1c',
     '--swap-tile-edge': 'rgba(255, 255, 255, 0.14)',
-    '--swap-tile-highlight': 'rgba(255, 255, 255, 0.12)',
-    '--swap-shadow':
-      '0 1px 2px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.07), 0 8px 16px rgba(0, 0, 0, 0.06), 0 14px 32px rgba(0, 0, 0, 0.05)',
+    '--swap-tile-highlight': 'transparent',
+    '--swap-shadow': 'none',
     '--swap-media-edge': 'rgba(255, 255, 255, 0.06)',
     '--swap-ink': '#f4f4f5',
     '--swap-badge': 'rgba(255, 255, 255, 0.08)',
     '--swap-shade': '#0a0a0a'
   },
   light: {
-    '--swap-tile': 'linear-gradient(180deg, #ffffff 0%, #f6f6f8 100%)',
+    '--swap-tile': '#ffffff',
     '--swap-tile-edge': 'rgba(24, 24, 27, 0.08)',
-    '--swap-tile-highlight': 'rgba(255, 255, 255, 1)',
-    '--swap-shadow': '0 30px 60px -28px rgba(24, 24, 27, 0.35), 0 10px 24px -14px rgba(24, 24, 27, 0.2)',
+    '--swap-tile-highlight': 'transparent',
+    '--swap-shadow': 'none',
     '--swap-media-edge': 'rgba(24, 24, 27, 0.06)',
     '--swap-ink': '#27272a',
     '--swap-badge': 'rgba(24, 24, 27, 0.05)',
