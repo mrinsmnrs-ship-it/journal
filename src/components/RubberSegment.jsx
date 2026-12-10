@@ -107,13 +107,15 @@ export default function RubberSegment({
     if (!track) return;
     const rect = track.getBoundingClientRect();
     box.current = rect;
+    // Ukuran dikoreksi kalau track sedang diperkecil oleh animasi muncul.
+    const k = rect.width / track.offsetWidth || 1;
     slots.current = list.map((_, i) => {
       const el = itemRefs.current[i];
       if (!el) return { l: 0, r: 0 };
       const r = el.getBoundingClientRect();
-      return { l: r.left - rect.left - inset, r: r.right - rect.left - inset };
+      return { l: (r.left - rect.left) / k - inset, r: (r.right - rect.left) / k - inset };
     });
-    innerW.set(rect.width - inset * 2);
+    innerW.set(rect.width / k - inset * 2);
     jumpTo(committed.current);
   };
 
