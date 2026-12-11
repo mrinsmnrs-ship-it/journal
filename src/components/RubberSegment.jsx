@@ -53,7 +53,7 @@ export default function RubberSegment({
   textColor = '#fafafa',
   activeTextColor = '#18181b',
   size = 'md',
-  radius = 10,
+  radius = 0,
   inset = 3,
   equalSlots = true,
   stretch = 100,
