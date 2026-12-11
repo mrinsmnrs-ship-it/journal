@@ -1,6 +1,6 @@
 // src/components/TradeCard.jsx
 import React, { useState } from "react";
-import { Trash2, X } from "lucide-react";
+import { Pencil, Trash2, X } from "lucide-react";
 import { SANS, useTheme } from "../theme/tokens.js";
 import { fmtR } from "../utils/format.js";
 import ImageLightbox from "./ImageLightbox.jsx";
@@ -9,12 +9,13 @@ import SwipeRow from "./SwipeRow.jsx";
 // Warna kotak: sedikit lebih terang dari background halaman (#131313)
 const CARD_BG = "#1c1c1c";
 
-const SWIPE_ACTIONS = [
-  { id: "delete", label: "Delete", icon: <Trash2 size={20} strokeWidth={2} /> },
-];
-
-export default function TradeCard({ t, onSwipeDelete }) {
+export default function TradeCard({ t, onSwipeDelete, onEdit }) {
   const C = useTheme();
+  // Urutan tampil saat digeser: Edit | Delete (item pertama = paling kanan).
+  const swipeActions = [
+    { id: "delete", label: "Delete", icon: <Trash2 size={20} strokeWidth={2} /> },
+    { id: "edit", label: "Edit", icon: <Pencil size={20} strokeWidth={2} />, color: "#3a3a3a", onSelect: () => onEdit && onEdit(t) },
+  ];
   const [expanded, setExpanded] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState(null);
   const win = t.rActual > 0;
@@ -24,20 +25,21 @@ export default function TradeCard({ t, onSwipeDelete }) {
 
   return (
     <div style={{
-      background: CARD_BG, borderRadius: 16, overflow: "hidden",
+      background: CARD_BG, borderRadius: 0, overflow: "hidden",
     }}>
       {/* Header = baris yang bisa digeser. Saat expanded -> locked (tidak bisa geser, tap tetap untuk menutup) */}
       <SwipeRow
         className="swipe-row--flush"
-        actions={SWIPE_ACTIONS}
+        actions={swipeActions}
         height={80}
         radius={0}
         rowColor={CARD_BG}
+        drawerColor="#3a3a3a"
         textColor={C.ink}
         actionColor={C.popupDangerRed}
         locked={expanded}
         onTap={toggle}
-        onCommit={() => onSwipeDelete && onSwipeDelete()}
+        onCommit={(a) => a.id === "delete" && onSwipeDelete && onSwipeDelete()}
         label={`Trade ${t.symbol} ${t.date}`}
       >
         <div
@@ -58,8 +60,8 @@ export default function TradeCard({ t, onSwipeDelete }) {
               <span style={{ fontWeight: 700, fontSize: 19, fontFamily: SANS }}>{t.symbol}</span>
               {t.rules === "No" && (
                 <span style={{
-                  display: "inline-flex", alignItems: "center", gap: 3, border: `1px solid ${C.ink}`,
-                  color: C.ink, fontFamily: SANS, fontSize: 10, fontWeight: 600, padding: "2px 5px",
+                  display: "inline-flex", alignItems: "center", gap: 3, border: `1px dashed ${C.edge}`,
+                  color: C.muted, fontFamily: SANS, fontSize: 10, fontWeight: 600, padding: "2px 5px",
                 }}><X size={10} /> Off rules</span>
               )}
             </div>
