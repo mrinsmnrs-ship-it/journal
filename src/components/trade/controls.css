@@ -29,17 +29,19 @@
 .log-trade { --edge: #363636; }
 
 /* Isian di kanan baris: tanpa kotak, tanpa garis, tanpa isi. */
-.log-trade .log-row .ctl-wrap { width: auto; --ctl-r: 8px; }
+/* Semua isian di kanan (Date, Symbol, Direction, Rules, Risk, R-Multiple) sama lebar.
+   Ubah --ctl-w untuk melebarkan / menyempitkan semuanya sekaligus. */
+.log-trade .log-row .ctl-wrap { --ctl-w: 164px; width: var(--ctl-w); flex: none; --ctl-r: 8px; }
 
 .log-trade .log-row .ctl-wrap .rubber-segment {
-  width: auto;
+  width: 100%;
   background: transparent;
   box-shadow: none;
 }
 
 .log-trade .log-row .ctl-wrap .scrub-field,
 .log-trade .log-row .ctl-wrap .scrub-field[data-dirty='true'] {
-  width: 132px;
+  width: 100%;
   background: transparent;
   box-shadow: none;
 }
