@@ -24,7 +24,7 @@ import OrientationGuard from "./components/layout/OrientationGuard.jsx";
 import LoginModal from "./components/common/LoginModal.jsx";
 import LoadingScreen from "./components/common/LoadingScreen.jsx";
 import ResetModal from "./components/common/ResetModal.jsx";
-import ConfirmModal from "./components/common/ConfirmModal.jsx";
+import LoginPrompt from "./components/common/LoginPrompt.jsx";
 import LossStreakAlert from "./components/common/LossStreakAlert.jsx";
 
 import LogTradeForm from "./components/trade/LogTradeForm.jsx";
@@ -61,7 +61,6 @@ function RJournal({ user }) {
   const [trades, setTrades] = useState([]);
   const [emailConfig, setEmailConfig] = useState(null);
   const [showReset, setShowReset] = useState(false);
-  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [form, setForm] = useState({
     date: todayISO(), symbol: "", direction: "", reason: "",
@@ -251,7 +250,7 @@ function RJournal({ user }) {
 
 
           {/* Filter periode: animasi muncul/hilang hanya saat masuk atau keluar dari Log Trade. */}
-          <PeriodBarSlot show={tab === "journal" || tab === "dashboard"}>
+          <PeriodBarSlot show={!!user && (tab === "journal" || tab === "dashboard")}>
             <PeriodFilterBar period={period} setPeriod={setPeriod} />
           </PeriodBarSlot>
 
@@ -262,12 +261,14 @@ function RJournal({ user }) {
               ) : (
                 // key={tab}: animasi diputar ulang setiap ganti halaman (CSS .page-enter, lihat styles/mobile.js).
                 <div key={tab} className={slideBack ? "page-enter page-enter--back" : "page-enter"}>
-                  {tab === "journal" ? (
+                  {!user ? (
+                    <LoginPrompt onRequestLogin={openLogin} />
+                  ) : tab === "journal" ? (
                     <JournalList trades={trades} onDelete={handleDelete} onEdit={startEdit} onGoLog={() => changeTab("log")} period={period} />
                   ) : tab === "dashboard" ? (
                     <Dashboard trades={trades} period={period} />
                   ) : tab === "profile" ? (
-                    <Profile email={user?.email} tradeCount={trades.length} onReset={() => setShowReset(true)} onLogout={() => setShowLogoutConfirm(true)} onLogin={openLogin} />
+                    <Profile email={user?.email} tradeCount={trades.length} onReset={() => setShowReset(true)} onLogout={handleLogout} onLogin={openLogin} />
                   ) : (
                     <LogTradeForm editing={editing} onCancelEdit={() => { stopEdit(); changeTab("journal"); }} form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
                   )}
@@ -277,16 +278,6 @@ function RJournal({ user }) {
             </div>
           </div>
         </div>
-
-        <ConfirmModal
-          open={showLogoutConfirm}
-          onClose={() => setShowLogoutConfirm(false)}
-          onConfirm={handleLogout}
-          title="Log out?"
-          message="You'll need to log in again to keep tracking your trades."
-          confirmLabel="Yes, log out"
-          cancelLabel="Cancel"
-        />
 
         {user && (
           <ResetModal
