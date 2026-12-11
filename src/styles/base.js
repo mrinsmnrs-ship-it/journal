@@ -5,6 +5,9 @@
 // inside its own media query.
 export function getBaseStyles(C, SANS) {
   return `
+    /* Semua sudut di seluruh web dibuat lancip. Hapus blok ini kalau mau rounded lagi. */
+    *, *::before, *::after { border-radius: 0 !important; }
+
     @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,500&display=swap');
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@700&display=swap');
     * { box-sizing: border-box; }
