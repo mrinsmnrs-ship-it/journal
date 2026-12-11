@@ -161,10 +161,14 @@ export default function LoginModal({ open, onClose }) {
           <style>{authCss(C)}</style>
 
           <div style={{ maxWidth: 420, margin: "0 auto", padding: "56px 24px 32px", minHeight: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column" }}>
+            {/* Pergantian Sign in <-> Sign up memakai gerak yang sama dengan efek masuk halaman:
+                konten lama keluar singkat, lalu konten baru masuk (geser tipis + fade). */}
+            <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={mode}
-              initial={{ opacity: 0, x: isLogin ? -14 : 14 }}
-              animate={{ opacity: 1, x: 0, transition: { duration: 0.26, ease: [0.22, 1, 0.36, 1] } }}
+              initial={pageMotion.initial}
+              animate={pageMotion.animate}
+              exit={pageMotion.exit}
             >
             <h1 style={{ fontSize: 34, fontWeight: 700, margin: "0 0 8px", letterSpacing: "-0.02em", lineHeight: 1.15 }}>
               {isLogin ? "Welcome back" : "Create your account"}
@@ -283,6 +287,7 @@ export default function LoginModal({ open, onClose }) {
             </div>
 
             </motion.div>
+            </AnimatePresence>
 
             <div style={{ flex: 1, minHeight: 28 }} />
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 7, fontSize: 12, color: C.faint }}>
