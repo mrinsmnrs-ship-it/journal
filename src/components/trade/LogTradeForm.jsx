@@ -114,9 +114,9 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
           )}
         </div>
       )}
-      {/* Grid 2 kolom: Date|Symbol, Direction|Rules, Risk|R-Multiple */}
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: "18px 10px", marginTop: 18 }}>
-      <Field label="Date">
+      {/* Daftar baris: label kiri, isian kanan, garis bawah (gaya Summary dashboard) */}
+      <div style={{ marginTop: 4 }}>
+      <Field label="Date" row>
         {/* Bulan terkunci (bulan ini), cuma angka tanggal yang digeser */}
         <span className="ctl-wrap" style={{ color: C.inputText, fontFamily: SANS }}>
           <ScrubField
@@ -134,7 +134,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
           />
         </span>
       </Field>
-      <Field label="Symbol">
+      <Field label="Symbol" row>
         <div className="ctl-wrap">
           <RubberSegment
             items={SEG_ITEMS(SYMBOLS)}
@@ -145,7 +145,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
           />
         </div>
       </Field>
-      <Field label="Direction">
+      <Field label="Direction" row>
         <div className="ctl-wrap">
           <RubberSegment
             items={SEG_ITEMS(["Long", "Short"])}
@@ -156,7 +156,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
           />
         </div>
       </Field>
-      <Field label="Followed Rules?">
+      <Field label="Followed Rules?" row>
         <div className="ctl-wrap">
           <RubberSegment
             items={SEG_ITEMS(RULES)}
@@ -169,7 +169,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
       </Field>
       <RiskRPanel form={form} updateForm={updateForm} />
       </div>
-      <Field label="Notes" stacked>
+      <Field label="Notes" stacked row>
         <textarea
           placeholder="Additional notes..."
           value={form.notes}
