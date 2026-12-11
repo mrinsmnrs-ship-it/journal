@@ -6,7 +6,7 @@ import { parseISO, startOfWeek, startOfMonth, startOfYear } from "../utils/date.
 import TradeCard from "./TradeCard.jsx";
 import RevealItem from "./RevealItem.jsx";
 
-export default function JournalList({ trades, onDelete, onGoLog, period, customRange }) {
+export default function JournalList({ trades, onDelete, onEdit, onGoLog, period, customRange }) {
   const C = useTheme();
 
   const filteredTrades = useMemo(() => {
@@ -44,7 +44,7 @@ export default function JournalList({ trades, onDelete, onGoLog, period, customR
         <div style={{ display: "flex", flexDirection: "column", gap: 14, width: "100%", maxWidth: "100%" }}>
           {filteredTrades.map((t, i) => (
             <RevealItem key={t.id} index={i}>
-              <TradeCard t={t} onSwipeDelete={() => onDelete(t.id)} />
+              <TradeCard t={t} onSwipeDelete={() => onDelete(t.id)} onEdit={onEdit} />
             </RevealItem>
           ))}
         </div>
