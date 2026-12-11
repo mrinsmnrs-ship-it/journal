@@ -162,7 +162,7 @@ export default function LoginModal({ open, onClose }) {
 
           <div style={{ maxWidth: 420, margin: "0 auto", padding: "56px 24px 32px", minHeight: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column" }}>
             {/* Pergantian Sign in <-> Sign up memakai gerak yang sama dengan efek masuk halaman:
-                konten lama keluar singkat, lalu konten baru masuk (geser tipis + fade). */}
+                konten lama keluar singkat, lalu konten baru masuk (fade + naik tipis). */}
             <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={mode}
