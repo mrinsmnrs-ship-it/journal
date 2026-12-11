@@ -42,8 +42,10 @@
   opacity: var(--ll-idle);
 }
 
+/* !important: mengalahkan aturan global "semua sudut lancip" (styles/base.js),
+   kalau tidak titik berubah jadi kotak begitu app selesai dimuat. */
 .lattice-loader[data-shape='round'] .lattice-loader__cell {
-  border-radius: 50%;
+  border-radius: 50% !important;
 }
 
 .lattice-loader[data-glow] .lattice-loader__run .lattice-loader__cell:not([data-hole]) {
