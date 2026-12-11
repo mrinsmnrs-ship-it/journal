@@ -64,13 +64,13 @@ export function Spinner({ size = 18 }) {
   return <Loader2 size={size} className="auth-spin" aria-hidden="true" />;
 }
 
-// Animasi pergantian halaman: geser tipis + fade, sama dengan transisi antar
-// halaman di app (.page-enter di styles/mobile.js: 14px, 260ms, kurva sama).
+// Animasi masuk/keluar halaman auth (Sign in, Sign up, Reset): fade + naik
+// sedikit + scale halus. Tidak ada geseran ke samping.
 export const PAGE_EASE = [0.22, 1, 0.36, 1];
 export const pageMotion = {
-  initial: { opacity: 0, x: 14 },
-  animate: { opacity: 1, x: 0, transition: { duration: 0.26, ease: PAGE_EASE } },
-  exit: { opacity: 0, x: -8, transition: { duration: 0.14, ease: "easeIn" } },
+  initial: { opacity: 0, y: 12, scale: 0.985 },
+  animate: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.28, ease: PAGE_EASE } },
+  exit: { opacity: 0, y: 6, scale: 0.99, transition: { duration: 0.16, ease: "easeIn" } },
 };
 
 // CSS halaman auth. Tanpa bayangan/blur; fokus pakai border terang (bukan biru).
