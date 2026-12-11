@@ -13,6 +13,8 @@ import "./controls.css";
 
 const SYMBOLS = ["NASDAQ", "S&P"];
 const RULES = ["Yes", "No"];
+// Warna garis tipis: sama persis dengan border kartu di trade calendar.
+const EDGE = "rgba(255, 255, 255, 0.14)";
 const SEG_ITEMS = (list) => list.map((v) => ({ value: v, label: v }));
 
 // Hari terakhir form di-set otomatis ke hari ini (supaya tiap buka di hari baru,
@@ -68,20 +70,20 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
   const dt = parseDate(form.date);
   const pad = (n) => String(n).padStart(2, "0");
   const segStyle = {
-    equalSlots: false, size: "md", trackColor: "#1c1c1c",
+    equalSlots: false, size: "md", radius: 999, trackColor: "#1c1c1c",
     thumbColor: C.ink, textColor: C.ink, activeTextColor: C.bg,
   };
 
   if (!isLoggedIn) {
     return (
       <div style={{
-        background: C.paperSoftLight, borderRadius: 0, padding: "48px 24px", width: "100%",
-        maxWidth: "100%", boxSizing: "border-box", border: `1px solid ${C.line}`, boxShadow: C.shadowCard,
+        background: C.paperSoftLight, borderRadius: 28, padding: "48px 24px", width: "100%",
+        maxWidth: "100%", boxSizing: "border-box", border: `1px solid ${EDGE}`,
         display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 14,
       }}>
         <div style={{
           width: 48, height: 48, borderRadius: "50%", background: C.paperSoft,
-          display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${C.line}`,
+          display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${EDGE}`,
         }}>
           <Lock size={20} color={C.faint} />
         </div>
@@ -93,9 +95,9 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
           type="button"
           onClick={onRequestLogin}
           style={{
-            marginTop: 6, padding: "12px 28px", borderRadius: 0, border: "none",
+            marginTop: 6, padding: "12px 28px", borderRadius: 999, border: "none",
             background: C.btnAccent, color: C.btnAccentTextActive, fontFamily: SANS, fontWeight: 700, fontSize: 14.5,
-            cursor: "pointer", boxShadow: C.shadowCard,
+            cursor: "pointer",
           }}
         >
           Log In / Sign Up
@@ -105,7 +107,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
   }
 
   return (
-    <div style={{ background: C.paperSoftLight, borderRadius: 0, padding: "24px 16px", width: "100%", maxWidth: "100%", boxSizing: "border-box", fontSize: 16 }}>
+    <div className="log-trade" style={{ background: C.paperSoftLight, borderRadius: 28, border: `1px solid ${EDGE}`, padding: "24px 16px", width: "100%", maxWidth: "100%", boxSizing: "border-box", fontSize: 16 }}>
       {account && (account.name || account.rules) && (
         <div style={{ padding: "0 0 14px", borderBottom: `1px solid ${C.line}`, fontFamily: SANS }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: C.ink }}>{account.name}</div>
@@ -177,7 +179,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
           rows={3}
           style={{
             width: "100%", boxSizing: "border-box", background: "transparent",
-            border: "none", borderRadius: 0, padding: "0 2px",
+            border: `1px solid ${EDGE}`, borderRadius: 24, padding: "14px 18px",
             color: C.inputText, fontFamily: SANS, fontSize: 15, outline: "none",
             boxShadow: "none", resize: "none",
           }}
@@ -189,7 +191,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
             <div key={i} style={{ width: "25%", boxSizing: "border-box", padding: "0 5px 10px" }}>
               <div style={{ position: "relative", width: "100%", aspectRatio: "1" }}>
                 <img src={src} alt="" style={{
-                  width: "100%", height: "100%", objectFit: "cover", border: `1px solid ${C.line}`, borderRadius: 10,
+                  width: "100%", height: "100%", objectFit: "cover", border: `1px solid ${EDGE}`, borderRadius: "50%",
                   display: "block",
                 }} />
                 <button
@@ -197,7 +199,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
                   onClick={() => onRemoveImage(i)}
                   aria-label="Remove image"
                   style={{
-                    position: "absolute", top: -7, right: -7, width: 20, height: 20, borderRadius: "50%",
+                    position: "absolute", top: 2, right: 2, width: 20, height: 20, borderRadius: "50%",
                     background: C.ink, color: C.paper, border: `1px solid ${C.paper}`,
                     display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0,
                   }}
@@ -213,7 +215,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
                 disabled={imageUploading}
                 aria-label="Add image"
                 style={{
-                  width: "100%", aspectRatio: "1", border: `1px dashed ${C.line}`, borderRadius: 10,
+                  width: "100%", aspectRatio: "1", border: `1px solid ${EDGE}`, borderRadius: "50%",
                   background: C.inputBg, color: C.muted, display: "flex", alignItems: "center", justifyContent: "center",
                   cursor: imageUploading ? "wait" : "pointer",
                 }}
@@ -241,7 +243,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
             errorLabel="Save failed"
             width={slideW}
             height={56}
-            radius={10}
+            radius={28}
             trackColor="#1c1c1c"
             handleColor="#ffffff"
             successColor={C.btnAccent}
