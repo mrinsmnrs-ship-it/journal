@@ -11,13 +11,14 @@ import {
   useRef
 } from 'react';
 import './CardSwap.css';
+import { DARK } from '../theme/tokens.js';
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 const THEMES = {
   dark: {
     '--swap-tile': '#1c1c1c',
-    '--swap-tile-edge': 'rgba(255, 255, 255, 0.14)',
+    '--swap-tile-edge': DARK.edge,
     '--swap-tile-highlight': 'transparent',
     '--swap-shadow': 'none',
     '--swap-media-edge': 'rgba(255, 255, 255, 0.06)',
