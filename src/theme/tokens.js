@@ -7,7 +7,7 @@
 // baca warna tema aktif tanpa harus lewat props satu-satu (prop drilling).
 // ============================================================================
 import { createContext, useContext } from "react";
-import { PencilLine, BookOpen, LayoutDashboard } from "lucide-react";
+import { PencilLine, BookOpen, LayoutDashboard, User } from "lucide-react";
 
 export const SHADOW_DARK = {
   shadowCard: "none",
@@ -51,6 +51,7 @@ export const NAV = [
   { key: "log", label: "Log Trade", icon: PencilLine },
   { key: "journal", label: "History", icon: BookOpen },
   { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { key: "profile", label: "Profile", icon: User },
 ];
 
 export const DESKTOP_BREAKPOINT = 820;
