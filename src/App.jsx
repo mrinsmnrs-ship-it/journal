@@ -45,12 +45,8 @@ export default function App() {
 
 function RJournal({ user }) {
   const [tab, setTab] = useState("log");
-  // Arah geser mengikuti urutan menu: ke kanan masuk dari kanan, ke kiri dari kiri.
-  const [slideBack, setSlideBack] = useState(false);
   function changeTab(next) {
     if (next === tab) return;
-    const order = NAV.map((n) => n.key);
-    setSlideBack(order.indexOf(next) < order.indexOf(tab));
     setTab(next);
   }
   const navRefs = useRef({});
@@ -259,8 +255,8 @@ function RJournal({ user }) {
               {!loaded ? (
                 <LoadingScreen />
               ) : (
-                // key={tab}: animasi diputar ulang setiap ganti halaman (CSS .page-enter, lihat styles/mobile.js).
-                <div key={tab} className={slideBack ? "page-enter page-enter--back" : "page-enter"}>
+                // key={tab}: halaman dipasang ulang tiap ganti tab, jadi animasi masuk (RevealItem) diputar ulang.
+                <div key={tab}>
                   {!user ? (
                     <LoginPrompt onRequestLogin={openLogin} />
                   ) : tab === "journal" ? (
