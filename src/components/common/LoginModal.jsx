@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowLeft, Eye, EyeOff, Mail, Lock, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, ShieldCheck } from "lucide-react";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -14,10 +14,9 @@ import {
 } from "firebase/auth";
 import { auth } from "../../firebase.js";
 import { useTheme, SANS } from "../../theme/tokens.js";
-import BrandMark from "../../BrandMark.jsx";
 import {
   RADIUS, TRACK, PROVIDERS, ProviderLogo, Spinner, authCss,
-  SILENT_SOCIAL_ERRORS, socialError,
+  SILENT_SOCIAL_ERRORS, socialError, pageMotion,
 } from "./AuthParts.jsx";
 
 function friendlyError(code) {
@@ -153,9 +152,7 @@ export default function LoginModal({ open, onClose }) {
         <motion.div
           key="login-page"
           role="dialog" aria-modal="true" aria-label={isLogin ? "Sign in" : "Sign up"}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0, transition: { duration: 0.2, ease: "easeOut" } }}
-          exit={{ opacity: 0, y: 8, transition: { duration: 0.14, ease: "easeIn" } }}
+          {...pageMotion}
           style={{
             position: "fixed", inset: 0, zIndex: 200, background: C.bg, color: C.ink,
             fontFamily: SANS, overflowY: "auto", WebkitOverflowScrolling: "touch",
@@ -163,22 +160,13 @@ export default function LoginModal({ open, onClose }) {
         >
           <style>{authCss(C)}</style>
 
-          <div style={{ maxWidth: 420, margin: "0 auto", padding: "20px 24px 32px", minHeight: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <button
-                type="button" onClick={onClose} aria-label="Back" className="auth-btn auth-secondary"
-                style={{
-                  width: 42, height: 42, display: "flex", alignItems: "center", justifyContent: "center",
-                  background: TRACK, border: `1px solid ${C.line}`, borderRadius: RADIUS,
-                  color: C.ink, cursor: "pointer", padding: 0,
-                }}
-              >
-                <ArrowLeft size={20} />
-              </button>
-              <BrandMark style={{ width: 38, color: C.ink }} />
-            </div>
-
-            <h1 style={{ fontSize: 34, fontWeight: 700, margin: "40px 0 8px", letterSpacing: "-0.02em", lineHeight: 1.15 }}>
+          <div style={{ maxWidth: 420, margin: "0 auto", padding: "56px 24px 32px", minHeight: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column" }}>
+            <motion.div
+              key={mode}
+              initial={{ opacity: 0, x: isLogin ? -14 : 14 }}
+              animate={{ opacity: 1, x: 0, transition: { duration: 0.26, ease: [0.22, 1, 0.36, 1] } }}
+            >
+            <h1 style={{ fontSize: 34, fontWeight: 700, margin: "0 0 8px", letterSpacing: "-0.02em", lineHeight: 1.15 }}>
               {isLogin ? "Welcome back" : "Create your account"}
             </h1>
             <div style={{ fontSize: 15, color: C.muted, marginBottom: 28, lineHeight: 1.5 }}>
@@ -276,12 +264,25 @@ export default function LoginModal({ open, onClose }) {
               </button>
             </form>
 
+            <button
+              type="button" onClick={onClose} disabled={busy} className="auth-btn auth-secondary"
+              style={{
+                width: "100%", height: 52, borderRadius: RADIUS, marginTop: 12,
+                background: TRACK, border: `1px solid ${C.line}`, color: C.ink,
+                fontFamily: SANS, fontWeight: 600, fontSize: 16, cursor: "pointer",
+              }}
+            >
+              Cancel
+            </button>
+
             <div style={{ textAlign: "center", marginTop: 24, fontSize: 14.5, color: C.muted }}>
               {isLogin ? "Don't have an account? " : "Already have an account? "}
               <button type="button" className="auth-link" onClick={() => switchMode(isLogin ? "signup" : "login")} style={link}>
                 {isLogin ? "Sign up" : "Sign in"}
               </button>
             </div>
+
+            </motion.div>
 
             <div style={{ flex: 1, minHeight: 28 }} />
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 7, fontSize: 12, color: C.faint }}>
