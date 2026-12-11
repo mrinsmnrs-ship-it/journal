@@ -1,6 +1,7 @@
 // src/components/trade/LogTradeForm.jsx
+import LoginPrompt from "../common/LoginPrompt.jsx";
 import React, { useEffect, useRef, useState } from "react";
-import { Plus, X, Lock } from "lucide-react";
+import { Plus, X, } from "lucide-react";
 import { useTheme, SANS } from "../../theme/tokens.js";
 import Field from "../common/Field.jsx";
 import RubberSegment from "../RubberSegment.jsx";
@@ -74,37 +75,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
     thumbColor: C.ink, textColor: C.ink, activeTextColor: C.bg,
   };
 
-  if (!isLoggedIn) {
-    return (
-      <div style={{
-        background: C.paperSoftLight, borderRadius: 0, padding: "48px 24px", width: "100%",
-        maxWidth: "100%", boxSizing: "border-box",
-        display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 14,
-      }}>
-        <div style={{
-          width: 48, height: 48, borderRadius: 0, background: C.paperSoft,
-          display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${C.edge}`,
-        }}>
-          <Lock size={20} color={C.faint} />
-        </div>
-        <div style={{ fontSize: 17, fontWeight: 700, color: C.ink, fontFamily: SANS }}>Log in to add a trade</div>
-        <div style={{ fontSize: 13.5, color: C.muted, maxWidth: 320, lineHeight: 1.5, fontFamily: SANS }}>
-          Create a free account or log in first so your trades are saved and synced to your journal.
-        </div>
-        <button
-          type="button"
-          onClick={onRequestLogin}
-          style={{
-            marginTop: 6, padding: "12px 28px", borderRadius: 0, border: "none",
-            background: C.btnAccent, color: C.btnAccentTextActive, fontFamily: SANS, fontWeight: 700, fontSize: 14.5,
-            cursor: "pointer",
-          }}
-        >
-          Log In / Sign Up
-        </button>
-      </div>
-    );
-  }
+  if (!isLoggedIn) return <LoginPrompt onRequestLogin={onRequestLogin} />;
 
   return (
     <div className="log-trade" style={{ "--edge": C.edge, background: C.paperSoftLight, borderRadius: 0, padding: "24px 16px", width: "100%", maxWidth: "100%", boxSizing: "border-box", fontSize: 16 }}>
