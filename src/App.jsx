@@ -67,6 +67,9 @@ function RJournal({ user }) {
     riskPct: "", rActual: "", rules: "", emotion: "", notes: "",
     images: [],
   });
+  // Trade yang sedang diedit dari History (null = sedang membuat trade baru).
+  const [editing, setEditing] = useState(null);
+  const draftRef = useRef(null); // isian form baru disimpan dulu selama mengedit
   const [imageUploading, setImageUploading] = useState(false);
   // Satu periode untuk History dan Dashboard, jadi pilihan ikut berpindah antar halaman.
   const [period, setPeriod] = useState("all");
@@ -74,6 +77,7 @@ function RJournal({ user }) {
   const openLogin = () => setShowLogin(true);
 
   useEffect(() => {
+    stopEdit();
     if (!user) {
       setTrades([]); setEmailConfig(null); setShowReset(false); setLoaded(true); return;
     }
@@ -114,17 +118,46 @@ function RJournal({ user }) {
     setForm((f) => ({ ...f, emotion: f.emotion === e ? "" : e }));
   }
   const canSave = !!user && form.symbol.trim() && form.direction && form.rActual !== "";
+  function startEdit(t) {
+    if (!editing) draftRef.current = form;
+    setEditing(t);
+    setForm({
+      date: t.date, symbol: t.symbol || "", direction: t.direction || "", reason: t.reason || "",
+      riskPct: t.riskPct == null ? "" : String(t.riskPct), rActual: String(t.rActual),
+      rules: t.rules || "", emotion: t.emotion || "", notes: t.notes || "", images: t.images || [],
+    });
+    changeTab("log");
+  }
+  function stopEdit() {
+    if (draftRef.current) setForm(draftRef.current);
+    draftRef.current = null;
+    setEditing(null);
+  }
   async function handleSave() {
     if (!user) { openLogin(); return; }
     if (!canSave) return;
     const trade = {
-      id: uid(), date: form.date || todayISO(), symbol: form.symbol.trim().toUpperCase(),
+      id: editing ? editing.id : uid(), date: form.date || todayISO(), symbol: form.symbol.trim().toUpperCase(),
       direction: form.direction, reason: form.reason.trim(),
       riskPct: form.riskPct === "" ? null : Number(form.riskPct),
       rActual: Number(form.rActual), rules: form.rules || null,
-      emotion: form.emotion, notes: form.notes.trim(), createdAt: Date.now(),
+      emotion: form.emotion, notes: form.notes.trim(), createdAt: editing ? editing.createdAt : Date.now(),
       images: form.images || [],
     };
+    if (editing) {
+      const prev = trades;
+      const next = trades.map((t) => (t.id === editing.id ? { ...t, ...trade } : t));
+      setTrades(next);
+      try {
+        await saveUserData(user.uid, { trades: next });
+      } catch (err) {
+        setTrades(prev);
+        throw err;
+      }
+      // Beri waktu animasi "Updated", lalu kembali ke History.
+      setTimeout(() => { stopEdit(); setSlideBack(false); setTab("journal"); }, 900);
+      return;
+    }
     const next = [trade, ...trades];
     setTrades(next);
     if (user) await saveUserData(user.uid, { trades: next });
@@ -148,6 +181,7 @@ function RJournal({ user }) {
     setForm((f) => ({ ...f, images: (f.images || []).filter((_, i) => i !== index) }));
   }
   async function handleDelete(id) {
+    if (editing?.id === id) stopEdit();
     const prev = trades;
     const next = trades.filter((t) => t.id !== id);
     setTrades(next);
@@ -164,6 +198,7 @@ function RJournal({ user }) {
     setEmailConfig(config);
   }
   async function resetJournal() {
+    stopEdit();
     await saveUserData(user.uid, { trades: [] });
     setTrades([]);
   }
@@ -239,11 +274,11 @@ function RJournal({ user }) {
                 // key={tab}: animasi diputar ulang setiap ganti halaman (CSS .page-enter, lihat styles/mobile.js).
                 <div key={tab} className={slideBack ? "page-enter page-enter--back" : "page-enter"}>
                   {tab === "journal" ? (
-                    <JournalList trades={trades} onDelete={handleDelete} onGoLog={() => changeTab("log")} period={period} />
+                    <JournalList trades={trades} onDelete={handleDelete} onEdit={startEdit} onGoLog={() => changeTab("log")} period={period} />
                   ) : tab === "dashboard" ? (
                     <Dashboard trades={trades} period={period} />
                   ) : (
-                    <LogTradeForm form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
+                    <LogTradeForm editing={editing} onCancelEdit={() => { stopEdit(); changeTab("journal"); }} form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
                   )}
                 </div>
               )}
