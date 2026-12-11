@@ -35,15 +35,17 @@ export function getMobileStyles(C) {
         from { transform: translateX(0); }
         to { transform: translateX(-50%); }
       }
-      /* Transisi pindah halaman: geser tipis + fade. Hanya transform dan opacity
-         (jalan di GPU), dan tanpa fill-mode forwards supaya tidak ada transform
-         yang tersisa setelah selesai. */
-      .page-enter { animation: page-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-      .page-enter--back { --page-dx: -14px; }
-      @keyframes page-enter {
-        from { opacity: 0; transform: translate3d(var(--page-dx, 14px), 0, 0); }
+      /* Animasi masuk tiap halaman (dipakai RevealItem): naik tipis + membesar + fade.
+         Hanya transform dan opacity (GPU), tanpa fill-mode forwards supaya tidak ada
+         transform yang tersisa setelah selesai. Jeda per item diatur dari RevealItem.jsx. */
+      .reveal-in {
+        animation:
+          reveal-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards,
+          reveal-fade 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        will-change: transform, opacity;
       }
-      @media (prefers-reduced-motion: reduce) { .page-enter { animation-duration: 1ms; } }
+      @keyframes reveal-pop { from { transform: translate3d(0, 8px, 0) scale(0.96); } }
+      @keyframes reveal-fade { from { opacity: 0; } }
       .main-area {
         flex: 1; min-height: 0; height: auto; overflow-y: auto;
         padding: 16px; max-width: 100%; margin-left: 0; margin-right: 0;
