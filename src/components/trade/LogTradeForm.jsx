@@ -27,7 +27,7 @@ function parseDate(iso) {
   return { y, m, d, days, monthLabel };
 }
 
-export default function LogTradeForm({ account, form, updateForm, toggleEmotion, handleSave, canSave, onAddImages, onRemoveImage, imageUploading, isLoggedIn = true, onRequestLogin }) {
+export default function LogTradeForm({ account, form, updateForm, toggleEmotion, handleSave, canSave, onAddImages, onRemoveImage, imageUploading, isLoggedIn = true, onRequestLogin, editing = null, onCancelEdit }) {
   const C = useTheme();
   const fileInputRef = useRef(null);
 
@@ -50,7 +50,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
   // Tanggal otomatis hari ini setiap hari baru / saat app dibuka.
   useEffect(() => {
     const today = todayISO();
-    if (lastAutoDate !== today) {
+    if (!editing && lastAutoDate !== today) {
       lastAutoDate = today;
       updateForm("date", today);
     }
@@ -61,26 +61,28 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
   useEffect(() => {
     if (!isLoggedIn) return;
     if (!form.direction) updateForm("direction", "Long");
-    if (!SYMBOLS.includes(form.symbol)) updateForm("symbol", SYMBOLS[0]);
+    if (!form.symbol || (!editing && !SYMBOLS.includes(form.symbol))) updateForm("symbol", SYMBOLS[0]);
     if (!RULES.includes(form.rules)) updateForm("rules", "Yes");
   }, [isLoggedIn, form.direction, form.symbol, form.rules]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const dt = parseDate(form.date);
+  // Trade lama dengan simbol lain tetap dipertahankan saat diedit.
+  const symbols = editing && form.symbol && !SYMBOLS.includes(form.symbol) ? [...SYMBOLS, form.symbol] : SYMBOLS;
   const pad = (n) => String(n).padStart(2, "0");
   const segStyle = {
-    equalSlots: false, size: "md", radius: 999, trackColor: "#1c1c1c",
+    equalSlots: false, size: "md", radius: 0, trackColor: "#1c1c1c",
     thumbColor: C.ink, textColor: C.ink, activeTextColor: C.bg,
   };
 
   if (!isLoggedIn) {
     return (
       <div style={{
-        background: C.paperSoftLight, borderRadius: 28, padding: "48px 24px", width: "100%",
+        background: C.paperSoftLight, borderRadius: 0, padding: "48px 24px", width: "100%",
         maxWidth: "100%", boxSizing: "border-box",
         display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 14,
       }}>
         <div style={{
-          width: 48, height: 48, borderRadius: "50%", background: C.paperSoft,
+          width: 48, height: 48, borderRadius: 0, background: C.paperSoft,
           display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${C.edge}`,
         }}>
           <Lock size={20} color={C.faint} />
@@ -93,7 +95,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
           type="button"
           onClick={onRequestLogin}
           style={{
-            marginTop: 6, padding: "12px 28px", borderRadius: 999, border: "none",
+            marginTop: 6, padding: "12px 28px", borderRadius: 0, border: "none",
             background: C.btnAccent, color: C.btnAccentTextActive, fontFamily: SANS, fontWeight: 700, fontSize: 14.5,
             cursor: "pointer",
           }}
@@ -105,13 +107,19 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
   }
 
   return (
-    <div className="log-trade" style={{ "--edge": C.edge, background: C.paperSoftLight, borderRadius: 28, padding: "24px 16px", width: "100%", maxWidth: "100%", boxSizing: "border-box", fontSize: 16 }}>
+    <div className="log-trade" style={{ "--edge": C.edge, background: C.paperSoftLight, borderRadius: 0, padding: "24px 16px", width: "100%", maxWidth: "100%", boxSizing: "border-box", fontSize: 16 }}>
       {account && (account.name || account.rules) && (
         <div style={{ padding: "0 0 14px", borderBottom: `1px solid ${C.line}`, fontFamily: SANS }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: C.ink }}>{account.name}</div>
           {account.rules && (
             <div style={{ fontSize: 12.5, color: C.muted, marginTop: 5, whiteSpace: "pre-wrap", lineHeight: 1.5 }}>{account.rules}</div>
           )}
+        </div>
+      )}
+      {editing && (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "0 4px 12px", borderBottom: `1px solid ${C.line}`, fontFamily: SANS }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: C.ink }}>Editing {editing.symbol} · {editing.date}</div>
+          <button type="button" onClick={onCancelEdit} style={{ background: "transparent", border: `1px solid ${C.edge}`, color: C.muted, fontFamily: SANS, fontSize: 12, padding: "6px 12px", cursor: "pointer" }}>Cancel</button>
         </div>
       )}
       {/* Daftar baris: label kiri, isian kanan, garis bawah (gaya Summary dashboard) */}
@@ -137,8 +145,8 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
       <Field label="Symbol" row>
         <div className="ctl-wrap">
           <RubberSegment
-            items={SEG_ITEMS(SYMBOLS)}
-            value={SYMBOLS.includes(form.symbol) ? form.symbol : SYMBOLS[0]}
+            items={SEG_ITEMS(symbols)}
+            value={symbols.includes(form.symbol) ? form.symbol : symbols[0]}
             onChange={(v) => updateForm("symbol", v)}
             aria-label="Symbol"
             {...segStyle}
@@ -197,7 +205,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
                   onClick={() => onRemoveImage(i)}
                   aria-label="Remove image"
                   style={{
-                    position: "absolute", top: -7, right: -7, width: 20, height: 20, borderRadius: "50%",
+                    position: "absolute", top: -7, right: -7, width: 20, height: 20, borderRadius: 0,
                     background: C.ink, color: C.paper, border: `1px solid ${C.paper}`,
                     display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0,
                   }}
@@ -236,12 +244,12 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
         <div ref={slideWrapRef} style={{ width: "100%" }}>
           <SlideCommit
             className="slide-commit--save"
-            label="Slide to save"
-            doneLabel="Saved"
+            label={editing ? "Slide to update" : "Slide to save"}
+            doneLabel={editing ? "Updated" : "Saved"}
             errorLabel="Save failed"
             width={slideW}
             height={56}
-            radius={28}
+            radius={0}
             trackColor="#1c1c1c"
             handleColor="#ffffff"
             successColor={C.btnAccent}
