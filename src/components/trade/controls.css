@@ -24,3 +24,33 @@
   border-radius: var(--ctl-r);
   box-sizing: border-box;
 }
+
+/* ===== Halaman Log Trade: garis tipis (sama dengan border kartu kalender) + sudut bulat penuh ===== */
+.log-trade { --edge: rgba(255, 255, 255, 0.14); }
+
+.log-trade .ctl-wrap { --ctl-r: 999px; }
+
+/* Garis tipis memakai inset box-shadow 1px (tanpa blur) supaya ukuran/posisi
+   isi tidak bergeser. */
+.log-trade .ctl-wrap .rubber-segment {
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.log-trade .ctl-wrap .scrub-field {
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.log-trade .ctl-wrap .scrub-field[data-dirty='true'] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sf-accent) 55%, transparent);
+}
+
+.log-trade .slide-commit--save .slide-commit__track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--edge);
+  pointer-events: none;
+}
+
+.log-trade textarea:focus {
+  border-color: rgba(255, 255, 255, 0.32) !important;
+}
