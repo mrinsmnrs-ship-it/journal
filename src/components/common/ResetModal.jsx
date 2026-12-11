@@ -5,7 +5,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowLeft, Eye, EyeOff, Lock, Mail, AlertTriangle } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, AlertTriangle } from "lucide-react";
 import {
   EmailAuthProvider,
   reauthenticateWithCredential,
@@ -14,10 +14,9 @@ import {
 } from "firebase/auth";
 import { auth } from "../../firebase";
 import { useTheme, SANS } from "../../theme/tokens.js";
-import BrandMark from "../../BrandMark.jsx";
 import {
   RADIUS, TRACK, PROVIDERS, ProviderLogo, Spinner, authCss,
-  SILENT_SOCIAL_ERRORS, socialError,
+  SILENT_SOCIAL_ERRORS, socialError, pageMotion,
 } from "./AuthParts.jsx";
 
 export default function ResetModal({ open, email, onClose, onReset }) {
@@ -110,9 +109,7 @@ export default function ResetModal({ open, email, onClose, onReset }) {
         <motion.div
           key="reset-page"
           role="dialog" aria-modal="true" aria-label="Reset journal"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0, transition: { duration: 0.2, ease: "easeOut" } }}
-          exit={{ opacity: 0, y: 8, transition: { duration: 0.14, ease: "easeIn" } }}
+          {...pageMotion}
           style={{
             position: "fixed", inset: 0, zIndex: 200, background: C.bg, color: C.ink,
             fontFamily: SANS, overflowY: "auto", WebkitOverflowScrolling: "touch",
@@ -120,22 +117,8 @@ export default function ResetModal({ open, email, onClose, onReset }) {
         >
           <style>{authCss(C)}</style>
 
-          <div style={{ maxWidth: 420, margin: "0 auto", padding: "20px 24px 32px", minHeight: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <button
-                type="button" onClick={onClose} aria-label="Back" className="auth-btn auth-secondary"
-                style={{
-                  width: 42, height: 42, display: "flex", alignItems: "center", justifyContent: "center",
-                  background: TRACK, border: `1px solid ${C.line}`, borderRadius: RADIUS,
-                  color: C.ink, cursor: "pointer", padding: 0,
-                }}
-              >
-                <ArrowLeft size={20} />
-              </button>
-              <BrandMark style={{ width: 38, color: C.ink }} />
-            </div>
-
-            <h1 style={{ fontSize: 34, fontWeight: 700, margin: "40px 0 8px", letterSpacing: "-0.02em", lineHeight: 1.15 }}>
+          <div style={{ maxWidth: 420, margin: "0 auto", padding: "56px 24px 32px", minHeight: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column" }}>
+            <h1 style={{ fontSize: 34, fontWeight: 700, margin: "0 0 8px", letterSpacing: "-0.02em", lineHeight: 1.15 }}>
               Reset journal
             </h1>
             <div style={{ fontSize: 15, color: C.muted, lineHeight: 1.5, marginBottom: 24 }}>
