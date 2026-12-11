@@ -2,10 +2,12 @@
 import React from "react";
 import { Lock } from "lucide-react";
 import { SANS, useTheme } from "../../theme/tokens.js";
+import RevealItem from "../RevealItem.jsx";
 
 export default function LoginPrompt({ onRequestLogin }) {
   const C = useTheme();
   return (
+    <RevealItem>
     <div style={{
       background: C.paperSoftLight, padding: "48px 24px", width: "100%", boxSizing: "border-box",
       display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 14,
@@ -29,5 +31,6 @@ export default function LoginPrompt({ onRequestLogin }) {
         Log In / Sign Up
       </button>
     </div>
+    </RevealItem>
   );
 }
