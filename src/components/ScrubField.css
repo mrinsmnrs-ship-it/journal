@@ -56,7 +56,6 @@
   position: absolute;
   inset: 0;
   background: color-mix(in srgb, var(--sf-accent) 16%, transparent);
-  transform-origin: left center;
 }
 
 .scrub-field[data-disabled='true'] {
