@@ -129,8 +129,7 @@ export default function ResetModal({ open, email, onClose, onReset }) {
 
             <div style={{
               display: "flex", gap: 12, alignItems: "flex-start",
-              background: C.rustWash, border: `1px solid ${C.rustRed}33`, borderRadius: RADIUS,
-              padding: "14px 16px", marginBottom: 22,
+              padding: 0, marginBottom: 24,
             }}>
               <AlertTriangle size={20} style={{ color: C.rustRed, flexShrink: 0, marginTop: 1 }} />
               <div style={{ fontSize: 13.5, lineHeight: 1.5, color: C.ink }}>
@@ -143,7 +142,7 @@ export default function ResetModal({ open, email, onClose, onReset }) {
               <div style={label}>Signed in as</div>
               <div style={{
                 display: "flex", alignItems: "center", gap: 12, height: 52, boxSizing: "border-box",
-                background: TRACK, border: `1px solid ${C.line}`, borderRadius: RADIUS, padding: "0 16px",
+                background: "transparent", border: `1px solid ${C.line}`, borderRadius: RADIUS, padding: "0 16px",
                 color: C.muted, fontSize: 15, minWidth: 0,
               }}>
                 {isPassword ? <Mail size={18} style={{ color: C.faint, flexShrink: 0 }} /> : <ProviderLogo name={method} size={18} />}
@@ -167,7 +166,7 @@ export default function ResetModal({ open, email, onClose, onReset }) {
                     onKeyDown={(e) => e.key === "Enter" && confirm()}
                     style={{
                       width: "100%", boxSizing: "border-box", height: 52,
-                      background: TRACK, border: `1px solid ${C.line}`, borderRadius: RADIUS,
+                      background: "transparent", border: `1px solid ${C.line}`, borderRadius: RADIUS,
                       padding: "0 52px 0 46px", color: C.ink, fontFamily: SANS, fontSize: 16,
                     }}
                   />
@@ -213,7 +212,7 @@ export default function ResetModal({ open, email, onClose, onReset }) {
               type="button" onClick={onClose} disabled={busy} className="auth-btn auth-secondary"
               style={{
                 width: "100%", height: 52, borderRadius: RADIUS, marginTop: 12,
-                background: TRACK, border: `1px solid ${C.line}`, color: C.ink,
+                background: TRACK, border: "none", color: C.ink,
                 fontFamily: SANS, fontWeight: 600, fontSize: 16, cursor: "pointer",
               }}
             >
