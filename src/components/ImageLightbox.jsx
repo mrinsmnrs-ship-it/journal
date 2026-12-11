@@ -35,7 +35,7 @@ export default function ImageLightbox({ src, onClose }) {
             <img src={src} alt="" style={{
               display: "block", maxWidth: "90vw", maxHeight: "85vh",
               width: "auto", height: "auto", border: `1px solid ${C.line}`,
-              boxShadow: MODAL_SHADOW, objectFit: "contain", borderRadius: MODAL_RADIUS,
+              boxShadow: MODAL_SHADOW, objectFit: "contain", borderRadius: 0,
             }} />
           </motion.div>
         </motion.div>
