@@ -25,6 +25,7 @@ export const DARK = {
   paperSoftLight: "#131313", paperSoftStat: "#131313",
   ink: "#eaeaea", inkSoft: "#9a9a9a", muted: "#9a9a9a", faint: "#707070",
   line: "#333333", lineSoft: "#242424",
+  edge: "#363636", // garis tipis kontrol & kartu (Log Trade, trade calendar). Ubah di sini saja.
   clay: "#044df5", clayDeep: "#0339b8", clayWash: "rgba(4,77,245,0.15)", clayOnWhite: "#044df5",
   sage: "#3fb950", sageWash: "rgba(46,160,67,0.15)", sageOnWhite: "#3fb950",
   rustRed: "#f85149", rustWash: "rgba(248,81,73,0.15)", rustOnWhite: "#f85149", dangerBg: "#f85149",
