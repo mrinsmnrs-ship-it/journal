@@ -118,7 +118,9 @@ export default function ScrubField({
   );
   const chipTransform = useMotionTemplate`translateX(${lean}px)`;
   const fill = useTransform(display, d => (clamp(d, min, max) - min) / Math.max(max - min, Number.EPSILON));
-  const fillTransform = useMotionTemplate`scaleX(${fill})`;
+  // Pakai clip-path (bukan scaleX) supaya ujung isian bisa rounded tanpa gepeng.
+  const rest = useTransform(fill, f => (1 - f) * 100);
+  const fillClip = useMotionTemplate`inset(0 ${rest}% 0 0 round var(--sf-r))`;
 
   const adopt = next => {
     valueRef.current = next;
@@ -309,7 +311,7 @@ export default function ScrubField({
     >
       {showFill ? (
         <span className="scrub-field__track" aria-hidden="true">
-          <motion.span className="scrub-field__fill" style={{ transform: fillTransform }} />
+          <motion.span className="scrub-field__fill" style={{ clipPath: fillClip }} />
         </span>
       ) : null}
       <label
