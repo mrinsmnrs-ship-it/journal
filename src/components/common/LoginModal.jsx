@@ -130,13 +130,13 @@ export default function LoginModal({ open, onClose }) {
   const label = { fontSize: 12, fontWeight: 600, color: C.muted, marginBottom: 7, letterSpacing: "0.01em" };
   const field = {
     width: "100%", boxSizing: "border-box", height: 52,
-    background: TRACK, border: `1px solid ${error ? C.rustRed : C.line}`,
+    background: "transparent", border: `1px solid ${error ? C.rustRed : C.line}`,
     borderRadius: RADIUS, padding: "0 16px 0 46px", color: C.ink,
     fontFamily: SANS, fontSize: 16,
   };
   const leadIcon = { position: "absolute", left: 16, top: "50%", transform: "translateY(-50%)", color: C.faint, pointerEvents: "none" };
   const socialBtn = {
-    width: "100%", height: 52, borderRadius: RADIUS, border: `1px solid ${C.line}`,
+    width: "100%", height: 52, borderRadius: RADIUS, border: "none",
     background: TRACK, color: C.ink, fontFamily: SANS, fontWeight: 600, fontSize: 15.5,
     display: "flex", alignItems: "center", justifyContent: "center", gap: 12,
     cursor: "pointer", padding: 0,
@@ -268,7 +268,7 @@ export default function LoginModal({ open, onClose }) {
               type="button" onClick={onClose} disabled={busy} className="auth-btn auth-secondary"
               style={{
                 width: "100%", height: 52, borderRadius: RADIUS, marginTop: 12,
-                background: TRACK, border: `1px solid ${C.line}`, color: C.ink,
+                background: TRACK, border: "none", color: C.ink,
                 fontFamily: SANS, fontWeight: 600, fontSize: 16, cursor: "pointer",
               }}
             >
