@@ -46,7 +46,24 @@
 .log-trade .log-row .ctl-wrap .scrub-field[data-typing='true'] {
   background: color-mix(in srgb, currentColor 6%, transparent);
 }
-.log-trade .log-row .ctl-wrap .scrub-field__fill { display: none; }
+/* "Volume": isian abu-abu, sisa jalurnya sewarna background halaman. */
+.log-trade .log-row .ctl-wrap .scrub-field__track { background: #131313; }
+.log-trade .log-row .ctl-wrap .scrub-field__fill { background: #444444; }
+
+/* Tulisan bulan & satuan dibuat lebih terang supaya terbaca di atas warna. */
+.log-trade .log-row .ctl-wrap .scrub-field__handle,
+.log-trade .log-row .ctl-wrap .scrub-field__suffix {
+  color: color-mix(in srgb, currentColor 80%, transparent);
+}
+
+/* Angka yang muncul saat digeser: abu-abu, kecil, mepet di atas volume. */
+.log-trade .log-row .ctl-wrap .scrub-field__ghost {
+  top: -1px;
+  padding: 1px 5px;
+  background: #3a3a3a;
+  color: #d6d6d6;
+  font-size: 9px;
+}
 
 /* Tombol slide: pil dengan garis tipis, isi transparan. */
 .log-trade .slide-commit--save .slide-commit__track { background: transparent; }
@@ -59,3 +76,14 @@
   pointer-events: none;
 }
 .log-trade .slide-commit :focus-visible { outline-color: var(--sc-ink); }
+
+/* ===== Semua sudut di halaman Log Trade dibuat lancip. =====
+   Hapus blok ini kalau mau rounded lagi. */
+.log-trade,
+.log-trade *,
+.log-trade *::before,
+.log-trade *::after {
+  border-radius: 0 !important;
+}
+/* Isian volume pakai clip-path, jadi sudutnya diatur lewat --sf-r. */
+.log-trade .scrub-field { --sf-r: 0px !important; }
