@@ -71,7 +71,7 @@ export default function LogTradeForm({ account, form, updateForm, toggleEmotion,
   const symbols = editing && form.symbol && !SYMBOLS.includes(form.symbol) ? [...SYMBOLS, form.symbol] : SYMBOLS;
   const pad = (n) => String(n).padStart(2, "0");
   const segStyle = {
-    equalSlots: false, size: "md", radius: 0, trackColor: "#1c1c1c",
+    equalSlots: true, size: "md", radius: 0, trackColor: "#1c1c1c",
     thumbColor: C.ink, textColor: C.ink, activeTextColor: C.bg,
   };
 
