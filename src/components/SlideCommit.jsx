@@ -53,7 +53,7 @@ export default function SlideCommit({
   dangerColor = '#e5484d',
   width = 280,
   height = 56,
-  radius = 28,
+  radius = 0,
   speed = 50,
   returnBounce = 0.38,
   landingDip = 0.026,
