@@ -26,7 +26,8 @@
 }
 
 /* ===== Halaman Log Trade: garis tipis (sama dengan border kartu kalender) + sudut bulat penuh ===== */
-.log-trade { --edge: rgba(255, 255, 255, 0.14); }
+/* Warna garis diisi dari tema (C.edge di tokens.js); nilai ini hanya cadangan. */
+.log-trade { --edge: #363636; }
 
 .log-trade .ctl-wrap { --ctl-r: 999px; }
 
@@ -51,6 +52,9 @@
   pointer-events: none;
 }
 
-.log-trade textarea:focus {
-  border-color: rgba(255, 255, 255, 0.32) !important;
-}
+/* Isi kontrol dibuat transparan (hitam seperti background): yang tampak hanya garis tipis + bagian putih. */
+.log-trade .ctl-wrap .rubber-segment { background: transparent; }
+.log-trade .ctl-wrap .scrub-field { background: transparent; }
+.log-trade .ctl-wrap .scrub-field[data-typing='true'] { background: color-mix(in srgb, currentColor 6%, transparent); }
+.log-trade .slide-commit--save .slide-commit__track { background: transparent; }
+.log-trade .slide-commit :focus-visible { outline-color: var(--sc-ink); }
