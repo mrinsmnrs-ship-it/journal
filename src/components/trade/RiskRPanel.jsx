@@ -28,7 +28,7 @@ export default function RiskRPanel({ form, updateForm }) {
         const raw = form[key];
         const numeric = raw === "" || raw === undefined || raw === null || isNaN(Number(raw)) ? 0 : Number(raw);
         return (
-          <Field key={key} label={label}>
+          <Field key={key} label={label} row>
             {/* ScrubField mewarisi warna teks dari parent (currentColor) */}
             <span className="ctl-wrap" style={{ color: C.inputText, fontFamily: SANS }}>
               <ScrubField
