@@ -256,7 +256,9 @@ function RJournal({ user }) {
                 <LoadingScreen />
               ) : (
                 // key={tab}: halaman dipasang ulang tiap ganti tab, jadi animasi masuk (RevealItem) diputar ulang.
-                <div key={tab}>
+                // Saat belum login semua tab menampilkan LoginPrompt yang sama, jadi key dibuat tetap
+                // ("guest") supaya kontennya tidak dipasang ulang / bergetar tiap ganti tab.
+                <div key={user ? tab : "guest"}>
                   {!user ? (
                     <LoginPrompt onRequestLogin={openLogin} />
                   ) : tab === "journal" ? (
