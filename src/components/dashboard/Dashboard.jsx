@@ -212,7 +212,7 @@ function MonthCard({ year, month, dailyMap, C }) {
           let bg = "transparent";
           let textColor = C.ink;
           if (data && data.total > 0) { bg = C.ink; textColor = C.bg; }
-          else if (data && data.total < 0) { bg = C.faint; textColor = C.ink; }
+          else if (data && data.total < 0) { bg = C.rustRed; textColor = "#ffffff"; }
           else if (data) { bg = C.line; textColor = C.ink; }
           return (
             <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "center", background: bg, borderRadius: 4, color: textColor, fontSize: 11, fontWeight: 500 }}>
