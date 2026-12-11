@@ -64,6 +64,15 @@ export function Spinner({ size = 18 }) {
   return <Loader2 size={size} className="auth-spin" aria-hidden="true" />;
 }
 
+// Animasi pergantian halaman: geser tipis + fade, sama dengan transisi antar
+// halaman di app (.page-enter di styles/mobile.js: 14px, 260ms, kurva sama).
+export const PAGE_EASE = [0.22, 1, 0.36, 1];
+export const pageMotion = {
+  initial: { opacity: 0, x: 14 },
+  animate: { opacity: 1, x: 0, transition: { duration: 0.26, ease: PAGE_EASE } },
+  exit: { opacity: 0, x: -8, transition: { duration: 0.14, ease: "easeIn" } },
+};
+
 // CSS halaman auth. Tanpa bayangan/blur; fokus pakai border terang (bukan biru).
 export function authCss(C) {
   return `
@@ -71,10 +80,22 @@ export function authCss(C) {
     @keyframes auth-spin { to { transform: rotate(360deg); } }
 
     .auth-input::placeholder { color: ${C.faint}; }
-    .auth-input { outline: none; box-shadow: none; transition: border-color .12s ease; }
+    .auth-input {
+      outline: none; box-shadow: none; transition: border-color .12s ease;
+      -webkit-appearance: none; appearance: none; color-scheme: dark;
+      background-clip: border-box;
+    }
     .auth-input:hover { border-color: #444 !important; }
     .auth-input:focus { border-color: ${C.ink} !important; }
-    .auth-input:-webkit-autofill { -webkit-text-fill-color: ${C.ink}; -webkit-box-shadow: 0 0 0 100px ${TRACK} inset; }
+    /* Autofill browser: jangan cat latar sendiri (itu yang bikin sudut kolom
+       terlihat tebal/berwarna). Latar dipertahankan lewat transisi yang tertunda. */
+    .auth-input:-webkit-autofill,
+    .auth-input:-webkit-autofill:hover,
+    .auth-input:-webkit-autofill:focus {
+      -webkit-text-fill-color: ${C.ink};
+      caret-color: ${C.ink};
+      transition: background-color 600000s 0s, color 600000s 0s, border-color .12s ease;
+    }
 
     .auth-btn { transition: background-color .12s ease, opacity .12s ease; }
     .auth-btn:disabled { cursor: not-allowed; }
