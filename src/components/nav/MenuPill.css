@@ -1,0 +1,15 @@
+.app-root .mobile-topbar:has(.menu-pill){position:relative;min-height:61px}
+.app-root .mobile-topbar:has(.menu-pill[data-raised]){z-index:100}
+.menu-pill{--s:38px;--e:cubic-bezier(.23,1,.32,1);position:absolute;left:12px;right:12px;top:50%;height:38px;margin-top:-19px;display:flex;justify-content:flex-end;pointer-events:none}
+.menu-pill__items{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;padding:4px 0 4px 4px}
+.menu-pill__item{height:100%;padding:0 7px;border:0;background:transparent;color:#9a9a9a;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer;opacity:0;filter:blur(2px);translate:8px 0;transition:opacity .12s,filter .12s,translate .2s var(--e)}
+.menu-pill__item[aria-current=page]{color:#eaeaea}
+.menu-pill[data-open] .menu-pill__item{opacity:1;filter:blur(0);translate:0;pointer-events:auto;transition-delay:calc(var(--i)*35ms + 40ms)}
+.menu-pill__toggle{position:relative;width:38px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto}
+.menu-pill__toggle i{width:18px;height:2px;background:#eaeaea;transition:transform .18s}
+.menu-pill[data-open] i:first-child{transform:translateY(4px) rotate(45deg)}
+.menu-pill[data-open] i:last-child{transform:translateY(-4px) rotate(-45deg)}
+/* Tanpa latar: sembunyikan notifikasi di belakang menu selagi terbuka. */
+.app-root [role="alert"]{transition:opacity .15s ease}
+.app-root:has(.menu-pill[data-open]) [role="alert"]{opacity:0}
+@media (prefers-reduced-motion:reduce){.menu-pill__item,.menu-pill__toggle i{transition:none!important}}
