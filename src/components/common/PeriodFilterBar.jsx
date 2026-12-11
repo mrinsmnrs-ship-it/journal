@@ -26,6 +26,7 @@ export default function PeriodFilterBar({ period, setPeriod }) {
             value={period}
             onChange={(v) => setPeriod(v)}
             equalSlots
+            radius={0}
             size="md"
             trackColor="#1c1c1c"
             thumbColor={C.ink}
