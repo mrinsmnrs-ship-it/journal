@@ -13,9 +13,10 @@ import { todayISO } from "./utils/date.js";
 import { computeStats } from "./utils/stats.js";
 
 import DesktopTopbar from "./components/layout/DesktopTopbar.jsx";
+import MenuPill from "./components/nav/MenuPill.jsx";
+import Profile from "./components/common/Profile.jsx";
 import MobileTopbar from "./components/layout/MobileTopbar.jsx";
 import PerfMarquee from "./components/layout/PerfMarquee.jsx";
-import BubbleMenu from "./components/nav/BubbleMenu.jsx";
 import PeriodFilterBar from "./components/common/PeriodFilterBar.jsx";
 import PeriodBarSlot from "./components/common/PeriodBarSlot.jsx";
 import Footer from "./components/layout/Footer.jsx";
@@ -242,19 +243,7 @@ function RJournal({ user }) {
 
           <MobileTopbar
             menu={
-              <BubbleMenu
-                items={NAV}
-                activeKey={tab}
-                onSelect={changeTab}
-                actions={
-                  user
-                    ? [
-                        { key: "reset", label: "Reset Journal", onClick: () => loaded && setShowReset(true) },
-                        { key: "logout", label: "Log Out", onClick: () => setShowLogoutConfirm(true) },
-                      ]
-                    : [{ key: "login", label: "Log In", onClick: openLogin }]
-                }
-              />
+              <MenuPill items={NAV} activeKey={tab} onSelect={changeTab} />
             }
           />
 
@@ -277,6 +266,8 @@ function RJournal({ user }) {
                     <JournalList trades={trades} onDelete={handleDelete} onEdit={startEdit} onGoLog={() => changeTab("log")} period={period} />
                   ) : tab === "dashboard" ? (
                     <Dashboard trades={trades} period={period} />
+                  ) : tab === "profile" ? (
+                    <Profile email={user?.email} tradeCount={trades.length} onReset={() => setShowReset(true)} onLogout={() => setShowLogoutConfirm(true)} onLogin={openLogin} />
                   ) : (
                     <LogTradeForm editing={editing} onCancelEdit={() => { stopEdit(); changeTab("journal"); }} form={form} updateForm={updateForm} toggleEmotion={toggleEmotion} handleSave={handleSave} canSave={canSave} onAddImages={addImages} onRemoveImage={removeImage} imageUploading={imageUploading} isLoggedIn={!!user} onRequestLogin={openLogin} />
                   )}
